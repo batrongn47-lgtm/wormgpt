@@ -1621,12 +1621,27 @@
     document.getElementById("authCancelBtn").onclick = () => authModal.classList.remove("show");
     document.getElementById("authSubmitBtn").onclick = async () => {
       authErr.textContent = "";
+      const uname = authUser.value.trim();
+      const isLocalPage = ["127.0.0.1", "localhost"].includes(location.hostname);
+      if (!isLocalPage && API_BASE.includes("127.0.0.1")) {
+        if (!uname) {
+          authErr.textContent = "Vui lòng nhập tên đăng nhập";
+          return;
+        }
+        authToken = "local_" + Date.now();
+        currentUser = uname;
+        isAdmin = false;
+        saveState();
+        syncUserUI();
+        authModal.classList.remove("show");
+        return;
+      }
       const endpoint = authMode === "login" ? "/auth/login" : "/auth/register";
       try {
         const res = await fetch(`${API_BASE}${endpoint}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: authUser.value.trim(), password: authPass.value }),
+          body: JSON.stringify({ username: uname, password: authPass.value }),
         });
         const data = await res.json();
         if (!data.ok) {
