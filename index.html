@@ -826,7 +826,7 @@
   }
   .sidebar-backdrop.show { display: block; }
 
-  /* #403 Email sign-in form with signed-in state */
+  /* #403 Guest sign-in form with signed-in state */
   .u403 {
     position: relative;
     width: 100%;
@@ -1100,8 +1100,8 @@
       <div class="top-right">
         <span class="pill-tag">Local 8000</span>
         <span class="pill-credit">FREE</span>
-        <button id="openRegisterBtn" class="btn-sm" type="button">Đăng ký</button>
-        <button id="openLoginBtn" class="btn-sm" type="button">Đăng nhập</button>
+        <button id="openRegisterBtn" class="btn-sm" type="button">Tài khoảng khách</button>
+        <button id="openLoginBtn" class="btn-sm" type="button">tài khoảng quãn trị viên</button>
         <button id="checkUpdateBtn" class="btn-sm" type="button">Cập nhật</button>
       </div>
     </header>
@@ -1136,7 +1136,7 @@
           <span id="previewName" style="font-size:12px;color:#cbd5e1"></span>
           <button id="removeImgBtn" class="btn-sm" type="button" style="flex:0">Xóa ảnh</button>
         </div>
-        <textarea id="msgInput" placeholder="Nhập tin nhắn..."></textarea>
+        <textarea id="msgInput" placeholder="Đăng nhập tài khoản khách (gpt / 123456) để nhắn tin..."></textarea>
         <div id="paramsPanel" class="params-panel">
           <label>Temp: <input id="tempInput" type="number" step="0.1" min="0" max="2" value="0.7" /></label>
           <label>Max tokens: <input id="tokensInput" type="number" step="100" min="100" max="8000" value="1500" /></label>
@@ -1151,7 +1151,7 @@
           <button id="sendBtn" class="send-btn" type="button" disabled title="Gửi">↑</button>
         </div>
       </div>
-      <div class="composer-note">Nhấn Shift + Enter để xuống dòng mới. WormGPT có thể tạo ra nội dung phục vụ mục đích nghiên cứu. Hãy sử dụng một cách có trách nhiệm.</div>
+      <div class="composer-note">Nhấn Shift + Enter để xuống dòng mới. Yêu cầu tài khoản khách hợp lệ trước khi sử dụng.</div>
     </div>
   </div>
 
@@ -1181,21 +1181,21 @@
 
   <div id="authModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="authTitle" style="font-size:15px">Đăng nhập</h3>
-      <input id="authUser" type="text" placeholder="Tên đăng nhập" />
-      <input id="authPass" type="password" placeholder="Mật khẩu" />
+      <h3 id="authTitle" style="font-size:15px">Đăng nhập tài khoản khách</h3>
+      <input id="authUser" type="text" placeholder="Tên tài khoản khách (gpt)" autocomplete="off" />
+      <input id="authPass" type="password" placeholder="Mật khẩu (123456)" autocomplete="off" />
       <div id="authErr" style="color:#f87171;font-size:12px"></div>
 
       <!-- Lucian UX/UI Prompt #403 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#403 -->
       <div class="ux u403" id="u403Box" data-signed-in="false">
         <form class="u403-form" novalidate>
           <div class="u403-f">
-            <input class="u403-in" id="u403Email" type="email" autocomplete="username" spellcheck="false">
-            <label for="u403Email">Email</label>
+            <input class="u403-in" id="u403Email" type="text" autocomplete="off" spellcheck="false">
+            <label for="u403Email">Tài khoản khách</label>
           </div>
           <div class="u403-f u403-pw">
-            <input class="u403-in" id="u403Pass" type="password" autocomplete="current-password">
-            <label for="u403Pass">Password</label>
+            <input class="u403-in" id="u403Pass" type="password" autocomplete="off">
+            <label for="u403Pass">Mật khẩu</label>
             <button type="button" class="u403-eye" aria-label="Show password" aria-pressed="false">
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <g class="lid"><path d="M2 10s3-5.2 8-5.2S18 10 18 10s-3 5.2-8 5.2S2 10 2 10z"/><circle cx="10" cy="10" r="2.4"/></g>
@@ -1207,9 +1207,9 @@
             <strong>Đã đăng nhập</strong>
             <span class="u403-who"></span>
           </div>
-          <p class="u403-msg" aria-live="polite">Mật khẩu chưa đúng</p>
+          <p class="u403-msg" aria-live="polite">Sai tài khoản hoặc mật khẩu</p>
           <button type="submit" class="u403-go">
-            <span>Sign in</span>
+            <span>Đăng nhập</span>
             <i aria-hidden="true"></i>
             <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5.5 11.5l4 4L17 7.5"/></svg>
           </button>
@@ -1218,7 +1218,7 @@
       </div>
 
       <div class="modal-actions">
-        <button id="authCancelBtn" class="btn-sm" type="button" style="flex:0">Hủy</button>
+        <button id="authCancelBtn" class="btn-sm" type="button" style="flex:0">Đóng</button>
         <button id="authSubmitBtn" class="btn-new" type="button" style="padding:6px 12px">Xác nhận</button>
       </div>
     </div>
@@ -1226,9 +1226,17 @@
 
   <script>
     const API_BASE = "http://127.0.0.1:8000";
-    let authToken = localStorage.getItem("wg_token") || "";
-    let currentUser = localStorage.getItem("wg_user") || "";
-    let isAdmin = localStorage.getItem("wg_admin") === "1";
+    const GUEST_USER = "gpt";
+    const GUEST_PASS = "123456";
+
+    // Luôn khởi đầu ở trạng thái mặc định chưa đăng nhập
+    localStorage.removeItem("wg_token");
+    localStorage.removeItem("wg_user");
+    localStorage.removeItem("wg_admin");
+
+    let authToken = "";
+    let currentUser = "";
+    let isAdmin = false;
     let sessions = JSON.parse(localStorage.getItem("wg_sessions") || "[]");
     let activeSessionId = localStorage.getItem("wg_active") || "";
     let attachedImageBase64 = "";
@@ -1246,23 +1254,37 @@
     const previewName = document.getElementById("previewName");
     const u432Drop = document.getElementById("u432Drop");
 
+    function isGuestAuthenticated() {
+      return currentUser === GUEST_USER && Boolean(authToken);
+    }
+
     function updateSendState() {
-      const unlocked = Boolean(authToken || currentUser);
+      const unlocked = isGuestAuthenticated();
       const hasContent = Boolean(msgInput.value.trim() || attachedImageBase64);
+      msgInput.disabled = !unlocked;
+      msgInput.placeholder = unlocked
+        ? "Nhập tin nhắn..."
+        : "Vui lòng đăng nhập tài khoản khách (gpt / 123456) để sử dụng...";
       sendBtn.disabled = !(unlocked && hasContent);
     }
 
     function syncUserUI() {
       const userLabel = document.getElementById("userLabel");
       const adminBadge = document.getElementById("adminBadge");
-      if (currentUser) {
+      if (isGuestAuthenticated()) {
         userLabel.textContent = currentUser;
         adminBadge.style.display = isAdmin ? "inline-block" : "none";
       } else {
+        currentUser = "";
+        authToken = "";
+        isAdmin = false;
         userLabel.textContent = "Chưa đăng nhập";
         adminBadge.style.display = "none";
       }
       updateSendState();
+      if (typeof syncSignedInState403 === "function") {
+        syncSignedInState403();
+      }
     }
 
     function ensureSession() {
@@ -1284,9 +1306,6 @@
     function saveState() {
       localStorage.setItem("wg_sessions", JSON.stringify(sessions));
       localStorage.setItem("wg_active", activeSessionId);
-      localStorage.setItem("wg_token", authToken);
-      localStorage.setItem("wg_user", currentUser);
-      localStorage.setItem("wg_admin", isAdmin ? "1" : "0");
     }
 
     function setAttachedImage(dataUrl, name) {
@@ -1361,7 +1380,7 @@
           </svg>
         </div>
         <div class="welcome-title">WormGPT Ready</div>
-        <div class="welcome-sub">Trợ lý AI của bạn. Hãy bắt đầu trò chuyện!</div>
+        <div class="welcome-sub">Đăng nhập tài khoản khách (gpt / 123456) để bắt đầu trò chuyện.</div>
       `;
       return hero;
     }
@@ -1431,6 +1450,10 @@
     }
 
     async function sendPrompt(explicitText = null, explicitImage = null, retryIndex = null) {
+      if (!isGuestAuthenticated()) {
+        authModal.classList.add("show");
+        return;
+      }
       const s = getActiveSession();
       const text = (explicitText !== null ? explicitText : msgInput.value).trim();
       const image = explicitImage !== null ? explicitImage : attachedImageBase64;
@@ -1593,6 +1616,10 @@
 
     const fileInput = document.getElementById("fileInput");
     document.getElementById("attachBtn").onclick = () => {
+      if (!isGuestAuthenticated()) {
+        authModal.classList.add("show");
+        return;
+      }
       u432Drop.classList.toggle("is-visible");
       if (u432Drop.classList.contains("is-visible")) {
         fileInput.click();
@@ -1618,6 +1645,10 @@
     dropZone.addEventListener("dragover", (e) => e.preventDefault());
     dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
+      if (!isGuestAuthenticated()) {
+        authModal.classList.add("show");
+        return;
+      }
       if (e.dataTransfer.files?.[0]) handleFile(e.dataTransfer.files[0]);
     });
 
@@ -1651,6 +1682,10 @@
       }
 
       function upload(f) {
+        if (!isGuestAuthenticated()) {
+          authModal.classList.add("show");
+          return;
+        }
         if (busy || !f) return;
         busy = true;
         root.classList.add("is-visible");
@@ -1805,6 +1840,10 @@
           renderHistory();
           renderMessages();
         } else {
+          if (!isGuestAuthenticated()) {
+            authModal.classList.add("show");
+            return;
+          }
           msgInput.value = d[1];
           msgInput.focus();
           updateSendState();
@@ -1868,64 +1907,43 @@
     const authPass = document.getElementById("authPass");
     const authErr = document.getElementById("authErr");
 
+    function verifyGuestCredentials(usernameVal, passwordVal) {
+      return usernameVal.trim() === GUEST_USER && passwordVal === GUEST_PASS;
+    }
+
     document.getElementById("openLoginBtn").onclick = () => {
       authMode = "login";
-      authTitle.textContent = "Đăng nhập";
+      authTitle.textContent = "Đăng nhập tài khoản khách";
       authErr.textContent = "";
       authModal.classList.add("show");
     };
     document.getElementById("openRegisterBtn").onclick = () => {
       authMode = "register";
-      authTitle.textContent = "Đăng ký";
-      authErr.textContent = "";
+      authTitle.textContent = "Tài khoản khách mặc định: gpt";
+      authErr.textContent = "Chỉ hỗ trợ tài khoản khách (gpt / 123456).";
       authModal.classList.add("show");
     };
     document.getElementById("authCancelBtn").onclick = () => authModal.classList.remove("show");
-    document.getElementById("authSubmitBtn").onclick = async () => {
+    document.getElementById("authSubmitBtn").onclick = () => {
       authErr.textContent = "";
       const uname = authUser.value.trim();
-      const isLocalPage = ["127.0.0.1", "localhost"].includes(location.hostname);
-      if (!isLocalPage && API_BASE.includes("127.0.0.1")) {
-        if (!uname) {
-          authErr.textContent = "Vui lòng nhập tên đăng nhập";
-          return;
-        }
-        authToken = "local_" + Date.now();
-        currentUser = uname;
-        isAdmin = false;
-        saveState();
-        syncUserUI();
-        authModal.classList.remove("show");
+      const upass = authPass.value;
+      if (!verifyGuestCredentials(uname, upass)) {
+        authErr.textContent = "Sai tên tài khoản khách (gpt) hoặc mật khẩu (123456).";
         return;
       }
-      const endpoint = authMode === "login" ? "/auth/login" : "/auth/register";
-      try {
-        const res = await fetch(`${API_BASE}${endpoint}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: uname, password: authPass.value }),
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          authErr.textContent = data.error || "Thất bại";
-          return;
-        }
-        authToken = data.token;
-        currentUser = data.username;
-        isAdmin = Boolean(data.is_admin);
-        saveState();
-        syncUserUI();
-        authModal.classList.remove("show");
-      } catch (e) {
-        authErr.textContent = "Lỗi mạng: " + e.message;
-      }
+      authToken = "guest_" + Date.now();
+      currentUser = GUEST_USER;
+      isAdmin = false;
+      authPass.value = "";
+      syncUserUI();
+      authModal.classList.remove("show");
     };
 
     document.getElementById("logoutBtn").onclick = () => {
       authToken = "";
       currentUser = "";
       isAdmin = false;
-      saveState();
       syncUserUI();
     };
 
@@ -1965,6 +1983,10 @@
       }
 
       function down() {
+        if (!isGuestAuthenticated()) {
+          authModal.classList.add("show");
+          return;
+        }
         if (held) return;
         held = true;
         liveTranscript = "";
@@ -2100,11 +2122,12 @@
       if (window.innerWidth <= 768) setSidebarOpen(false);
     });
 
-    (function initEmailSignIn403() {
+    let syncSignedInState403 = null;
+
+    (function initGuestSignIn403() {
       const root = document.getElementById("u403Box");
       if (!root) return;
       const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const PASS = "lucian2026";
       const form = root.querySelector(".u403-form");
       const fs = Array.from(root.querySelectorAll(".u403-f"));
       const em = root.querySelector("#u403Email");
@@ -2127,26 +2150,26 @@
           f.classList.toggle("is-up", f.classList.contains("is-f") || Boolean(inputs[idx].value));
         });
       }
-      function syncSignedInState() {
-        const active = Boolean(currentUser);
+      syncSignedInState403 = function () {
+        const active = isGuestAuthenticated();
         root.classList.toggle("is-signed-in", active);
         root.setAttribute("data-signed-in", String(active));
         em.readOnly = active;
         if (active) {
-          if (!em.value) em.value = currentUser;
-          who.textContent = currentUser;
+          em.value = GUEST_USER;
+          who.textContent = GUEST_USER;
           goSpan.textContent = "Đăng xuất";
           msg.classList.remove("is-on");
           fs.forEach((f) => f.classList.remove("is-err", "is-shake"));
         } else {
           who.textContent = "";
-          goSpan.textContent = "Sign in";
+          goSpan.textContent = "Đăng nhập";
           pw.value = "";
           pw.type = "password";
           eye.setAttribute("aria-pressed", "false");
         }
         syncFields();
-      }
+      };
 
       root.addEventListener("pointerdown", (e) => {
         fs.forEach((f) => f.classList.toggle("is-f", f.contains(e.target)));
@@ -2173,15 +2196,13 @@
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         if (go.classList.contains("is-busy") || go.classList.contains("is-ok")) return;
-        if (currentUser) {
+        if (isGuestAuthenticated()) {
           gen += 1;
           authToken = "";
           currentUser = "";
           isAdmin = false;
           em.value = "";
-          saveState();
           syncUserUI();
-          syncSignedInState();
           live.textContent = "Đã đăng xuất";
           return;
         }
@@ -2196,41 +2217,37 @@
         later(() => {
           go.classList.remove("is-busy");
           go.removeAttribute("aria-busy");
-          const emailVal = em.value.trim();
-          const emailOk = /\S+@\S+\.\S+/.test(emailVal);
-          if (emailOk && pw.value === PASS) {
+          const userOk = em.value.trim() === GUEST_USER;
+          const passOk = pw.value === GUEST_PASS;
+          if (userOk && passOk) {
             go.classList.add("is-ok");
-            live.textContent = "Đã đăng nhập";
-            authToken = "local_" + Date.now();
-            currentUser = emailVal;
+            live.textContent = "Đã đăng nhập tài khoản khách";
+            authToken = "guest_" + Date.now();
+            currentUser = GUEST_USER;
             isAdmin = false;
-            saveState();
             syncUserUI();
             later(() => {
               go.classList.remove("is-ok");
-              syncSignedInState();
-            }, rm ? 600 : 1200);
+              syncSignedInState403();
+              authModal.classList.remove("show");
+            }, rm ? 500 : 1000);
             return;
           }
-          const targetField = emailOk ? fs[1] : fs[0];
-          const targetInput = emailOk ? pw : em;
+          const targetField = userOk ? fs[1] : fs[0];
+          const targetInput = userOk ? pw : em;
           targetField.classList.remove("is-shake");
           void targetField.offsetWidth;
           targetField.classList.add("is-err", "is-shake");
           targetInput.setAttribute("aria-invalid", "true");
-          targetInput.setAttribute("aria-describedby", msg.id);
-          msg.textContent = emailOk ? "Mật khẩu chưa đúng" : "Kiểm tra lại địa chỉ email";
+          msg.textContent = userOk
+            ? "Sai mật khẩu (dùng: 123456)"
+            : "Sai tài khoản khách (dùng: gpt)";
           msg.classList.add("is-on");
           targetInput.focus({ preventScroll: true });
         }, rm ? 200 : 650);
       });
 
-      const prevSyncUserUI = syncUserUI;
-      syncUserUI = function () {
-        prevSyncUserUI();
-        syncSignedInState();
-      };
-      syncSignedInState();
+      syncSignedInState403();
     })();
 
     ensureSession();
