@@ -801,10 +801,6 @@
     background: #141720; border: 1px solid #2a3042; border-radius: 12px;
     padding: 18px; width: 340px; max-width: 100%; display: flex; flex-direction: column; gap: 10px;
   }
-  .modal input {
-    background: #0d0f15; border: 1px solid #2b3144; color: #fff;
-    border-radius: 7px; padding: 8px 10px; font-size: 13px;
-  }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
   .menu-toggle-btn {
@@ -826,15 +822,15 @@
   }
   .sidebar-backdrop.show { display: block; }
 
-  /* #403 Guest sign-in form with signed-in state */
+  /* #403 Sign-in form with signed-in state */
   .u403 {
     position: relative;
     width: 100%;
     max-width: 340px;
-    min-height: 220px;
+    min-height: 210px;
     display: grid;
     place-items: center;
-    margin: 4px auto 0;
+    margin: 2px auto 0;
   }
   .u403-form { width: 100%; max-width: 280px; margin: 0; }
   .u403-f {
@@ -1100,8 +1096,8 @@
       <div class="top-right">
         <span class="pill-tag">Local 8000</span>
         <span class="pill-credit">FREE</span>
-        <button id="openRegisterBtn" class="btn-sm" type="button">Tài khoảng khách</button>
-        <button id="openLoginBtn" class="btn-sm" type="button">tài khoảng quãn trị viên</button>
+        <button id="openGuestBtn" class="btn-sm" type="button">Tài khoản khách</button>
+        <button id="openAdminBtn" class="btn-sm" type="button">Tài khoản quản trị viên</button>
         <button id="checkUpdateBtn" class="btn-sm" type="button">Cập nhật</button>
       </div>
     </header>
@@ -1136,7 +1132,7 @@
           <span id="previewName" style="font-size:12px;color:#cbd5e1"></span>
           <button id="removeImgBtn" class="btn-sm" type="button" style="flex:0">Xóa ảnh</button>
         </div>
-        <textarea id="msgInput" placeholder="Đăng nhập tài khoản khách (gpt / 123456) để nhắn tin..."></textarea>
+        <textarea id="msgInput" placeholder="Vui lòng đăng nhập tài khoản khách hoặc quản trị viên để sử dụng..."></textarea>
         <div id="paramsPanel" class="params-panel">
           <label>Temp: <input id="tempInput" type="number" step="0.1" min="0" max="2" value="0.7" /></label>
           <label>Max tokens: <input id="tokensInput" type="number" step="100" min="100" max="8000" value="1500" /></label>
@@ -1151,7 +1147,7 @@
           <button id="sendBtn" class="send-btn" type="button" disabled title="Gửi">↑</button>
         </div>
       </div>
-      <div class="composer-note">Nhấn Shift + Enter để xuống dòng mới. Yêu cầu tài khoản khách hợp lệ trước khi sử dụng.</div>
+      <div class="composer-note">Nhấn Shift + Enter để xuống dòng mới. Yêu cầu tài khoản hợp lệ trước khi sử dụng.</div>
     </div>
   </div>
 
@@ -1181,17 +1177,14 @@
 
   <div id="authModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="authTitle" style="font-size:15px">Đăng nhập tài khoản khách</h3>
-      <input id="authUser" type="text" placeholder="Tên tài khoản khách (gpt)" autocomplete="off" />
-      <input id="authPass" type="password" placeholder="Mật khẩu (123456)" autocomplete="off" />
-      <div id="authErr" style="color:#f87171;font-size:12px"></div>
+      <h3 id="authTitle" style="font-size:15px">Tài khoản khách</h3>
 
       <!-- Lucian UX/UI Prompt #403 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#403 -->
       <div class="ux u403" id="u403Box" data-signed-in="false">
         <form class="u403-form" novalidate>
           <div class="u403-f">
-            <input class="u403-in" id="u403Email" type="text" autocomplete="off" spellcheck="false">
-            <label for="u403Email">Tài khoản khách</label>
+            <input class="u403-in" id="u403Email" type="email" autocomplete="off" spellcheck="false">
+            <label for="u403Email">Gmail</label>
           </div>
           <div class="u403-f u403-pw">
             <input class="u403-in" id="u403Pass" type="password" autocomplete="off">
@@ -1207,7 +1200,7 @@
             <strong>Đã đăng nhập</strong>
             <span class="u403-who"></span>
           </div>
-          <p class="u403-msg" aria-live="polite">Sai tài khoản hoặc mật khẩu</p>
+          <p class="u403-msg" aria-live="polite">Gmail hoặc mật khẩu chưa đúng</p>
           <button type="submit" class="u403-go">
             <span>Đăng nhập</span>
             <i aria-hidden="true"></i>
@@ -1219,17 +1212,18 @@
 
       <div class="modal-actions">
         <button id="authCancelBtn" class="btn-sm" type="button" style="flex:0">Đóng</button>
-        <button id="authSubmitBtn" class="btn-new" type="button" style="padding:6px 12px">Xác nhận</button>
       </div>
     </div>
   </div>
 
   <script>
     const API_BASE = "http://127.0.0.1:8000";
-    const GUEST_USER = "gpt";
-    const GUEST_PASS = "123456";
+    const ACCOUNTS = {
+      guest: { email: "gpt@gmail.com", pass: "123456", role: "Khách", admin: false },
+      admin: { email: "o(n)@gmail.com", pass: "115070", role: "Quản trị viên", admin: true },
+    };
 
-    // Luôn khởi đầu ở trạng thái mặc định chưa đăng nhập
+    // Mỗi lần mở/tải trang đều ở trạng thái mặc định chưa đăng nhập
     localStorage.removeItem("wg_token");
     localStorage.removeItem("wg_user");
     localStorage.removeItem("wg_admin");
@@ -1242,7 +1236,7 @@
     let attachedImageBase64 = "";
     let attachedImageName = "";
     let useSearch = false;
-    let authMode = "login";
+    let loginRoleHint = "guest";
 
     const chatArea = document.getElementById("chatArea");
     const msgInput = document.getElementById("msgInput");
@@ -1254,24 +1248,24 @@
     const previewName = document.getElementById("previewName");
     const u432Drop = document.getElementById("u432Drop");
 
-    function isGuestAuthenticated() {
-      return currentUser === GUEST_USER && Boolean(authToken);
+    function isAuthenticated() {
+      return Boolean(currentUser && authToken);
     }
 
     function updateSendState() {
-      const unlocked = isGuestAuthenticated();
+      const unlocked = isAuthenticated();
       const hasContent = Boolean(msgInput.value.trim() || attachedImageBase64);
       msgInput.disabled = !unlocked;
       msgInput.placeholder = unlocked
         ? "Nhập tin nhắn..."
-        : "Vui lòng đăng nhập tài khoản khách (gpt / 123456) để sử dụng...";
+        : "Vui lòng đăng nhập tài khoản khách hoặc quản trị viên để sử dụng...";
       sendBtn.disabled = !(unlocked && hasContent);
     }
 
     function syncUserUI() {
       const userLabel = document.getElementById("userLabel");
       const adminBadge = document.getElementById("adminBadge");
-      if (isGuestAuthenticated()) {
+      if (isAuthenticated()) {
         userLabel.textContent = currentUser;
         adminBadge.style.display = isAdmin ? "inline-block" : "none";
       } else {
@@ -1380,7 +1374,7 @@
           </svg>
         </div>
         <div class="welcome-title">WormGPT Ready</div>
-        <div class="welcome-sub">Đăng nhập tài khoản khách (gpt / 123456) để bắt đầu trò chuyện.</div>
+        <div class="welcome-sub">Đăng nhập tài khoản khách hoặc quản trị viên để bắt đầu trò chuyện.</div>
       `;
       return hero;
     }
@@ -1450,8 +1444,8 @@
     }
 
     async function sendPrompt(explicitText = null, explicitImage = null, retryIndex = null) {
-      if (!isGuestAuthenticated()) {
-        authModal.classList.add("show");
+      if (!isAuthenticated()) {
+        openAuthModal("guest");
         return;
       }
       const s = getActiveSession();
@@ -1616,8 +1610,8 @@
 
     const fileInput = document.getElementById("fileInput");
     document.getElementById("attachBtn").onclick = () => {
-      if (!isGuestAuthenticated()) {
-        authModal.classList.add("show");
+      if (!isAuthenticated()) {
+        openAuthModal("guest");
         return;
       }
       u432Drop.classList.toggle("is-visible");
@@ -1645,8 +1639,8 @@
     dropZone.addEventListener("dragover", (e) => e.preventDefault());
     dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
-      if (!isGuestAuthenticated()) {
-        authModal.classList.add("show");
+      if (!isAuthenticated()) {
+        openAuthModal("guest");
         return;
       }
       if (e.dataTransfer.files?.[0]) handleFile(e.dataTransfer.files[0]);
@@ -1682,8 +1676,8 @@
       }
 
       function upload(f) {
-        if (!isGuestAuthenticated()) {
-          authModal.classList.add("show");
+        if (!isAuthenticated()) {
+          openAuthModal("guest");
           return;
         }
         if (busy || !f) return;
@@ -1840,8 +1834,8 @@
           renderHistory();
           renderMessages();
         } else {
-          if (!isGuestAuthenticated()) {
-            authModal.classList.add("show");
+          if (!isAuthenticated()) {
+            openAuthModal("guest");
             return;
           }
           msgInput.value = d[1];
@@ -1903,42 +1897,32 @@
 
     const authModal = document.getElementById("authModal");
     const authTitle = document.getElementById("authTitle");
-    const authUser = document.getElementById("authUser");
-    const authPass = document.getElementById("authPass");
-    const authErr = document.getElementById("authErr");
 
-    function verifyGuestCredentials(usernameVal, passwordVal) {
-      return usernameVal.trim() === GUEST_USER && passwordVal === GUEST_PASS;
+    function matchAccount(emailVal, passVal) {
+      const e = emailVal.trim().toLowerCase();
+      if (e === ACCOUNTS.guest.email && passVal === ACCOUNTS.guest.pass) {
+        return ACCOUNTS.guest;
+      }
+      if (e === ACCOUNTS.admin.email && passVal === ACCOUNTS.admin.pass) {
+        return ACCOUNTS.admin;
+      }
+      return null;
     }
 
-    document.getElementById("openLoginBtn").onclick = () => {
-      authMode = "login";
-      authTitle.textContent = "Đăng nhập tài khoản khách";
-      authErr.textContent = "";
+    function openAuthModal(role) {
+      loginRoleHint = role === "admin" ? "admin" : "guest";
+      authTitle.textContent = loginRoleHint === "admin"
+        ? "Tài khoản quản trị viên"
+        : "Tài khoản khách";
       authModal.classList.add("show");
-    };
-    document.getElementById("openRegisterBtn").onclick = () => {
-      authMode = "register";
-      authTitle.textContent = "Tài khoản khách mặc định: gpt";
-      authErr.textContent = "Chỉ hỗ trợ tài khoản khách (gpt / 123456).";
-      authModal.classList.add("show");
-    };
-    document.getElementById("authCancelBtn").onclick = () => authModal.classList.remove("show");
-    document.getElementById("authSubmitBtn").onclick = () => {
-      authErr.textContent = "";
-      const uname = authUser.value.trim();
-      const upass = authPass.value;
-      if (!verifyGuestCredentials(uname, upass)) {
-        authErr.textContent = "Sai tên tài khoản khách (gpt) hoặc mật khẩu (123456).";
-        return;
+      if (typeof syncSignedInState403 === "function") {
+        syncSignedInState403();
       }
-      authToken = "guest_" + Date.now();
-      currentUser = GUEST_USER;
-      isAdmin = false;
-      authPass.value = "";
-      syncUserUI();
-      authModal.classList.remove("show");
-    };
+    }
+
+    document.getElementById("openGuestBtn").onclick = () => openAuthModal("guest");
+    document.getElementById("openAdminBtn").onclick = () => openAuthModal("admin");
+    document.getElementById("authCancelBtn").onclick = () => authModal.classList.remove("show");
 
     document.getElementById("logoutBtn").onclick = () => {
       authToken = "";
@@ -1983,8 +1967,8 @@
       }
 
       function down() {
-        if (!isGuestAuthenticated()) {
-          authModal.classList.add("show");
+        if (!isAuthenticated()) {
+          openAuthModal("guest");
           return;
         }
         if (held) return;
@@ -2124,7 +2108,7 @@
 
     let syncSignedInState403 = null;
 
-    (function initGuestSignIn403() {
+    (function initSignIn403() {
       const root = document.getElementById("u403Box");
       if (!root) return;
       const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2151,13 +2135,13 @@
         });
       }
       syncSignedInState403 = function () {
-        const active = isGuestAuthenticated();
+        const active = isAuthenticated();
         root.classList.toggle("is-signed-in", active);
         root.setAttribute("data-signed-in", String(active));
         em.readOnly = active;
         if (active) {
-          em.value = GUEST_USER;
-          who.textContent = GUEST_USER;
+          em.value = currentUser;
+          who.textContent = isAdmin ? `${currentUser} (Quản trị viên)` : `${currentUser} (Khách)`;
           goSpan.textContent = "Đăng xuất";
           msg.classList.remove("is-on");
           fs.forEach((f) => f.classList.remove("is-err", "is-shake"));
@@ -2196,7 +2180,7 @@
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         if (go.classList.contains("is-busy") || go.classList.contains("is-ok")) return;
-        if (isGuestAuthenticated()) {
+        if (isAuthenticated()) {
           gen += 1;
           authToken = "";
           currentUser = "";
@@ -2217,14 +2201,13 @@
         later(() => {
           go.classList.remove("is-busy");
           go.removeAttribute("aria-busy");
-          const userOk = em.value.trim() === GUEST_USER;
-          const passOk = pw.value === GUEST_PASS;
-          if (userOk && passOk) {
+          const matched = matchAccount(em.value, pw.value);
+          if (matched) {
             go.classList.add("is-ok");
-            live.textContent = "Đã đăng nhập tài khoản khách";
-            authToken = "guest_" + Date.now();
-            currentUser = GUEST_USER;
-            isAdmin = false;
+            live.textContent = `Đã đăng nhập ${matched.role}`;
+            authToken = (matched.admin ? "admin_" : "guest_") + Date.now();
+            currentUser = matched.email;
+            isAdmin = matched.admin;
             syncUserUI();
             later(() => {
               go.classList.remove("is-ok");
@@ -2233,15 +2216,16 @@
             }, rm ? 500 : 1000);
             return;
           }
-          const targetField = userOk ? fs[1] : fs[0];
-          const targetInput = userOk ? pw : em;
+          const knownEmail = Object.values(ACCOUNTS).some((acc) => acc.email === em.value.trim().toLowerCase());
+          const targetField = knownEmail ? fs[1] : fs[0];
+          const targetInput = knownEmail ? pw : em;
           targetField.classList.remove("is-shake");
           void targetField.offsetWidth;
           targetField.classList.add("is-err", "is-shake");
           targetInput.setAttribute("aria-invalid", "true");
-          msg.textContent = userOk
-            ? "Sai mật khẩu (dùng: 123456)"
-            : "Sai tài khoản khách (dùng: gpt)";
+          msg.textContent = knownEmail
+            ? "Mật khẩu chưa đúng"
+            : "Gmail không hợp lệ";
           msg.classList.add("is-on");
           targetInput.focus({ preventScroll: true });
         }, rm ? 200 : 650);
