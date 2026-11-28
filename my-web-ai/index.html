@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WormGPT</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ux-page: #07080D;
+    --ux-surface: #13141C;
+    --ux-surface-2: #1A1B25;
+    --ux-surface-3: #252632;
+    --ux-ink: #F4F0E8;
+    --ux-ink-2: rgba(244, 240, 232, .68);
+    --ux-ink-3: rgba(244, 240, 232, .45);
+    --ux-line: rgba(255, 255, 255, .1);
+    --ux-line-2: rgba(255, 255, 255, .18);
+    --ux-accent: #ef4444;
+    --ux-accent-2: #7DB4FF;
+    --ux-accent-soft: rgba(239, 68, 68, .15);
+    --ux-accent-ink: #FFFFFF;
+    --ux-mint: #7EE8C0;
+    --ux-warn: #FFB26B;
+    --ux-danger: #FF7D8C;
+    --ux-glass: rgba(255, 255, 255, .07);
+    --ux-glass-line: rgba(255, 255, 255, .18);
+    --ux-shadow: rgba(0, 0, 0, .45);
+    --ux-shadow-strong: rgba(0, 0, 0, .72);
+    --ux-grad: linear-gradient(120deg, #B7A4FF, #7DB4FF 55%, #A5F2D3);
+    --ux-ease: cubic-bezier(.2, .8, .2, 1);
+    --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --ux-page: #F4F2EE;
+    --ux-surface: #FFFFFF;
+    --ux-surface-2: #F5F3EF;
+    --ux-surface-3: #EAE7E1;
+    --ux-ink: #16151B;
+    --ux-ink-2: #57535F;
+    --ux-ink-3: #8E8A97;
+    --ux-line: rgba(22, 21, 27, .09);
+    --ux-line-2: rgba(22, 21, 27, .17);
+    --ux-accent: #6A57F2;
+    --ux-accent-2: #2F8FE0;
+    --ux-accent-soft: rgba(106, 87, 242, .12);
+    --ux-accent-ink: #FFFFFF;
+    --ux-mint: #119C72;
+    --ux-warn: #D6731E;
+    --ux-danger: #D93A55;
+    --ux-glass: rgba(255, 255, 255, .58);
+    --ux-glass-line: rgba(255, 255, 255, .85);
+    --ux-shadow: rgba(40, 30, 80, .14);
+    --ux-shadow-strong: rgba(40, 30, 80, .3);
+    --ux-grad: linear-gradient(120deg, #7B61FF, #3D8BFF 55%, #1FB89A);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #090a0f;
+    color: #f3f4f6;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 265px;
+    background: #0d0f14;
+    border-right: 1px solid #1c202b;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #f9fafb;
+  }
+  .brand-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: radial-gradient(circle at 30% 30%, #ff6b6b, #dc2626 70%);
+    display: inline-block;
+  }
+  .btn-new {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-new:hover { background: #dc2626; }
+  .api-dev-link {
+    font-size: 12px;
+    color: #9ca3af;
+    padding: 4px 8px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .api-dev-link:hover { background: #151923; color: #e5e7eb; }
+  .side-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: #6b7280;
+    padding: 4px 8px 0;
+  }
+  .side-actions { display: flex; gap: 6px; }
+  .btn-sm {
+    flex: 1;
+    background: #151822;
+    color: #d1d5db;
+    border: 1px solid #252b3b;
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-sm:hover { background: #1d2230; color: #fff; }
+  .history-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .empty-hist {
+    font-size: 12px;
+    color: #6b7280;
+    text-align: center;
+    padding: 24px 10px;
+  }
+  .hist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 13px;
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+  .hist-item.active, .hist-item:hover { background: #171b26; color: #fff; }
+  .hist-del { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 14px; }
+  .hist-del:hover { color: #f87171; }
+  .user-box {
+    border-top: 1px solid #1c202b;
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .badge-admin {
+    background: #ef4444;
+    color: #fff;
+    font-weight: 700;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 5px;
+  }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #090a0f; }
+  .topbar {
+    min-height: 52px;
+    border-bottom: 1px solid #181c26;
+    background: #0c0e13;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .model-select {
+    background: #141822;
+    color: #f3f4f6;
+    border: 1px solid #262c3d;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-tag {
+    background: #141822;
+    border: 1px solid #252b3b;
+    color: #e5e7eb;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  .pill-credit {
+    background: #221216;
+    border: 1px solid #4c1d24;
+    color: #fda4af;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+
+  /* Chat & Welcome Hero */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .welcome-hero {
+    margin: auto;
+    text-align: center;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 10px;
+  }
+  .welcome-emblem {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: radial-gradient(circle at 35% 25%, rgba(239, 68, 68, .35), rgba(239, 68, 68, .06) 72%);
+    border: 1px solid rgba(239, 68, 68, .28);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 12px 32px rgba(239, 68, 68, .16);
+  }
+  .welcome-emblem svg {
+    width: 34px;
+    height: 34px;
+    stroke: #ef4444;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .welcome-title { font-size: 22px; font-weight: 700; color: #f9fafb; }
+  .welcome-sub { font-size: 13px; color: #9ca3af; }
+
+  .msg { max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+  .msg-user { align-items: flex-end; }
+  .bubble {
+    padding: 11px 14px;
+    border-radius: 12px;
+    line-height: 1.55;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg-user .bubble { background: #991b1b; color: #fff; max-width: 75%; }
+  .msg-ai .bubble { background: #141822; border: 1px solid #222838; color: #e5e7eb; max-width: 100%; }
+  .msg-meta { display: flex; gap: 8px; font-size: 11px; color: #9ca3af; }
+  .msg-meta button { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 11px; }
+  .msg-meta button:hover { color: #fff; }
+
+  /* Composer */
+  .composer-wrap {
+    border-top: 1px solid #181c26;
+    background: #0c0e13;
+    padding: 12px 16px 10px;
+  }
+  .composer {
+    max-width: 820px;
+    margin: 0 auto;
+    background: #131722;
+    border: 1px solid #242b3d;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .preview-bar { display: none; align-items: center; gap: 10px; }
+  .preview-bar.show { display: flex; }
+  .preview-bar img { height: 54px; border-radius: 6px; border: 1px solid #374151; }
+  textarea#msgInput {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #f3f4f6;
+    resize: none;
+    min-height: 40px;
+    max-height: 160px;
+    font-size: 14px;
+    outline: none;
+  }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .tool-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tool-btn {
+    background: #1b202e;
+    color: #e5e7eb;
+    border: 1px solid #2b3246;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .tool-btn.active { border-color: #ef4444; color: #fca5a5; }
+  .send-btn {
+    background: #252b3b;
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .send-btn:not(:disabled) { background: #ef4444; }
+  .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .params-panel {
+    display: none;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px solid #222838;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .params-panel.show { display: flex; }
+  .params-panel input {
+    width: 76px;
+    background: #0d1017;
+    color: #fff;
+    border: 1px solid #2b3246;
+    border-radius: 5px;
+    padding: 3px 6px;
+    margin-left: 4px;
+  }
+  .composer-note {
+    max-width: 820px;
+    margin: 7px auto 0;
+    text-align: center;
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  /* Shared .ux base */
+  .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
+  .ux { color: var(--ux-ink); -webkit-tap-highlight-color: transparent; }
+  .ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+  .ux [hidden] { display: none !important; }
+
+  /* Lucian UX/UI Prompt #084 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#084 */
+  .u084 {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ux-surface-2);
+    box-shadow: 0 0 0 1px var(--ux-line), 0 8px 18px -12px var(--ux-shadow-strong);
+  }
+  .u084-lab {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--ux-ink-3);
+    min-width: 48px;
+    transition: color .25s;
+  }
+  .u084[data-s="listen"] .u084-lab { color: var(--ux-danger); }
+  .u084-dots { display: flex; align-items: center; justify-content: center; gap: 4px; height: 22px; }
+  .u084-dots i {
+    display: block;
+    width: 5px;
+    height: calc(5px + var(--h, 0) * 15px);
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--c1), var(--c2));
+    transition: height .12s linear;
+  }
+  .u084-dots i:nth-child(1) { --c1: #22C3A6; --c2: #0EA5E9; }
+  .u084-dots i:nth-child(2) { --c1: #3D8BFF; --c2: #7B61FF; }
+  .u084-dots i:nth-child(3) { --c1: #7B61FF; --c2: #B04FD0; }
+  .u084-dots i:nth-child(4) { --c1: #FF6B8B; --c2: #E5484D; }
+  .u084-dots i:nth-child(5) { --c1: #FFB547; --c2: #FF7A45; }
+  .u084[data-s="idle"] .u084-dots i {
+    animation: u084-breath 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * .12s);
+  }
+  @keyframes u084-breath { 50% { transform: scale(1.15); opacity: .75; } }
+  .u084[data-s="think"] .u084-dots i {
+    height: 6px;
+    animation: u084-wave 1s cubic-bezier(.45, 0, .55, 1) infinite;
+    animation-delay: calc(var(--i) * .1s);
+  }
+  @keyframes u084-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+  .u084-say {
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ux-ink-2);
+  }
+  .u084-say.dim { color: var(--ux-ink-3); }
+  .u084-say .c {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -2px;
+    background: var(--ux-accent);
+    animation: u084-caret 1s steps(1) infinite;
+  }
+  @keyframes u084-caret { 50% { opacity: 0; } }
+  .u084-mic {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ux-ink);
+    color: var(--ux-page);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+    transition: transform .35s var(--ux-spring), background-color .3s;
+  }
+  .u084-mic svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .u084-mic::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--ux-danger);
+    opacity: 0;
+    transform: scale(calc(1 + var(--lv, 0) * .35));
+    transition: opacity .2s;
+  }
+  .u084[data-s="listen"] .u084-mic { background: var(--ux-danger); color: #fff; transform: scale(1.08); }
+  .u084[data-s="listen"] .u084-mic::before { opacity: .5; }
+  .u084-mic:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 4px; }
+
+  /* Lucian UX/UI Prompt #429 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#429 */
+  .u429 { position: relative; width: 250px; height: 34px; }
+  .u429-w { position: relative; width: 100%; }
+  .u429-f {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 7px 0 11px;
+    border-radius: 10px;
+    background: var(--ux-surface-2);
+    box-shadow: 0 0 0 1px var(--ux-line-2), 0 8px 20px -14px var(--ux-shadow-strong);
+    cursor: text;
+    transition: box-shadow .2s var(--ux-ease);
+  }
+  .u429-f:focus-within, .u429.is-open .u429-f {
+    box-shadow: 0 0 0 1.5px var(--ux-accent), 0 0 0 4px var(--ux-accent-soft), 0 10px 24px -14px var(--ux-shadow-strong);
+  }
+  .u429-f > svg { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--ux-ink-3); stroke-width: 2; stroke-linecap: round; }
+  .u429-in {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    outline: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ux-ink);
+  }
+  .u429-in::placeholder { color: var(--ux-ink-3); opacity: 1; }
+  .u429 .u429-in:focus-visible { outline: none; }
+  .u429-kb {
+    flex: none;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    background: var(--ux-surface-3);
+    box-shadow: inset 0 0 0 1px var(--ux-line);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ux-ink-3);
+  }
+  .u429-dd {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 40;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--ux-surface-2);
+    box-shadow: 0 0 0 1px var(--ux-line-2), 0 22px 44px -18px var(--ux-shadow-strong);
+    transform-origin: 50% 0;
+    opacity: 0;
+    transform: translateY(-8px) scale(.96);
+    visibility: hidden;
+    transition: opacity .16s var(--ux-ease), transform .2s var(--ux-ease), visibility 0s linear .2s;
+  }
+  .u429.is-open .u429-dd {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition: opacity .18s var(--ux-ease), transform .5s cubic-bezier(.3, 1.4, .5, 1), visibility 0s;
+  }
+  .u429-pill {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 6px;
+    height: 36px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .07);
+    transform: translateY(var(--py, 0px));
+    opacity: var(--po, 0);
+    transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), opacity .15s;
+  }
+  .u429-lb { position: relative; }
+  .u429-o {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: var(--ux-ink-2);
+  }
+  .u429.is-open .u429-o {
+    animation: u429-row .45s cubic-bezier(.3, 1.4, .5, 1) both;
+    animation-delay: calc(var(--i) * 35ms);
+  }
+  @keyframes u429-row { from { opacity: 0; transform: translateY(-6px); } }
+  .u429-o[aria-selected="true"] { color: var(--ux-ink); }
+  .u429-ic {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: var(--ux-surface-3);
+    color: var(--ux-ink-2);
+  }
+  .u429-ic svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .u429-ic.is-av { border-radius: 50%; background: var(--ux-accent-soft); color: var(--ux-accent); font-size: 10.5px; font-weight: 700; }
+  .u429-t { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u429-t mark { background: none; color: var(--ux-ink); font-weight: 700; }
+  .u429-m { flex: none; font-size: 11px; color: var(--ux-ink-3); }
+  .u429-en {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 1px var(--ux-line-2);
+    font-size: 10.5px;
+    color: var(--ux-ink-3);
+    opacity: 0;
+    transform: scale(.6);
+    transition: opacity .15s, transform .35s cubic-bezier(.34, 1.7, .5, 1);
+  }
+  .u429-o[aria-selected="true"] .u429-en { opacity: 1; transform: none; }
+  .u429-no { padding: 10px; font-size: 12px; color: var(--ux-ink-3); }
+  .u429-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Lucian UX/UI Prompt #432 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#432 */
+  .u432 { position: relative; width: 100%; margin-bottom: 4px; display: none; }
+  .u432.is-visible, .u432.is-drag, .u432.is-up { display: block; }
+  .u432-dz {
+    position: relative;
+    width: 100%;
+    min-height: 92px;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, .025);
+    cursor: pointer;
+    transform: scale(var(--k, 1));
+    transition: background-color .25s var(--ux-ease), transform .5s cubic-bezier(.3, 1.5, .5, 1);
+  }
+  .u432-dz::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1.5px dashed var(--ux-line-2);
+    transition: border-color .25s var(--ux-ease);
+  }
+  .u432-dz:hover::before { border-color: rgba(255, 255, 255, .3); }
+  .u432.is-drag .u432-dz { --k: 1.015; background: var(--ux-accent-soft); }
+  .u432.is-drag .u432-dz::before { border-style: solid; border-color: var(--ux-accent); }
+  .u432 .u432-dz:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+  .u432-idle, .u432-up { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .u432-idle { transition: opacity .25s var(--ux-ease), transform .45s cubic-bezier(.3, 1.5, .5, 1); }
+  .u432.is-up .u432-idle { opacity: 0; transform: scale(.85); pointer-events: none; }
+  .u432-ar {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--ux-surface-2);
+    box-shadow: 0 0 0 1px var(--ux-line), 0 8px 18px -12px var(--ux-shadow-strong);
+    color: var(--ux-ink-2);
+    animation: u432-bob 2.6s ease-in-out infinite;
+    transition: color .2s, transform .4s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .u432-ar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes u432-bob { 50% { transform: translateY(-3px); } }
+  .u432.is-drag .u432-ar { color: var(--ux-accent); animation: none; transform: translateY(-4px) scale(1.06); }
+  .u432-idle b { font-size: 12.5px; font-weight: 650; letter-spacing: -.015em; }
+  .u432-idle b + b { display: none; color: var(--ux-accent); }
+  .u432.is-drag .u432-idle b:first-of-type { display: none; }
+  .u432.is-drag .u432-idle b + b { display: block; }
+  .u432-idle small { margin-top: 2px; font-size: 11px; color: var(--ux-ink-3); }
+  .u432-br {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 650;
+    color: var(--ux-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .u432-up { opacity: 0; pointer-events: none; }
+  .u432.is-up .u432-up { opacity: 1; }
+  .u432.is-out .u432-up { opacity: 0; transform: translateY(10px) scale(.94); transition: opacity .3s var(--ux-ease), transform .35s var(--ux-ease); }
+  .u432-st { position: relative; width: 72px; height: 72px; display: grid; place-items: center; }
+  .u432-ring { position: absolute; inset: 0; width: 72px; height: 72px; transform: rotate(-90deg); }
+  .u432-ring circle { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+  .u432-ring .tk { stroke: var(--ux-line); }
+  .u432-ring .pg { stroke: var(--ux-accent); stroke-dasharray: 289; stroke-dashoffset: 289; transition: stroke .3s var(--ux-ease); }
+  .u432.is-done .u432-ring .pg { stroke: var(--ux-mint); }
+  .u432-doc { width: 32px; height: 40px; overflow: visible; }
+  .u432.is-up .u432-doc { animation: u432-drop .75s cubic-bezier(.3, 1.2, .5, 1) both; }
+  @keyframes u432-drop {
+    0% { transform: translateY(-90px) rotate(-14deg); opacity: 0; }
+    45% { transform: translateY(3px) rotate(2deg) scale(1.06, .9); opacity: 1; }
+    65% { transform: translateY(-2px) scale(.98, 1.03); }
+    100% { transform: none; }
+  }
+  .u432-doc .pp { fill: var(--ux-surface-3); stroke: var(--ux-line-2); stroke-width: 1.4; }
+  .u432-doc .fd { fill: var(--ux-line-2); }
+  .u432-doc .ln { fill: var(--ux-line-2); }
+  .u432-doc .tg { fill: var(--c, #E5484D); }
+  .u432-doc text { font: 800 8.5px/1 system-ui, sans-serif; fill: #fff; letter-spacing: .02em; }
+  .u432-ok {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ux-mint);
+    color: var(--ux-surface);
+    box-shadow: 0 0 0 2px var(--ux-surface-2);
+    opacity: 0;
+    transform: scale(.2);
+  }
+  .u432-ok svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .u432.is-done .u432-ok { opacity: 1; transform: none; transition: opacity .15s, transform .55s cubic-bezier(.3, 1.9, .5, 1); }
+  .u432-nm { margin-top: 6px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u432-nm small { font-weight: 500; color: var(--ux-ink-3); }
+  .u432.is-err .u432-nm small { color: var(--ux-danger); }
+  .u432-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .u432-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Lucian UX/UI Prompt #436 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#436 */
+  .u436 {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, .6);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s var(--ux-ease), visibility 0s linear .2s;
+  }
+  .u436.is-open { opacity: 1; visibility: visible; transition: opacity .22s var(--ux-ease), visibility 0s; }
+  .u436-card {
+    width: 340px;
+    max-width: 100%;
+    padding: 24px 22px 20px;
+    border-radius: 22px;
+    background: var(--ux-surface-2);
+    box-shadow: 0 0 0 1px var(--ux-line-2), 0 28px 60px -24px var(--ux-shadow-strong);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transform: translateY(10px) scale(.97);
+    transition: transform .28s var(--ux-spring);
+  }
+  .u436.is-open .u436-card { transform: none; }
+  .u436-st { position: relative; width: 84px; height: 84px; display: grid; place-items: center; margin-bottom: 10px; }
+  .u436-bin { width: 52px; height: 60px; overflow: visible; }
+  .u436-lid { transform-origin: 42px 14px; transition: transform .35s var(--ux-spring); }
+  .u436.is-del .u436-lid { transform: rotate(-38deg) translateY(-4px); }
+  .u436-sheet {
+    position: absolute;
+    width: 24px;
+    height: 30px;
+    border-radius: 4px;
+    background: var(--ux-ink);
+    opacity: 0;
+    transform: translateY(-28px) scale(.9);
+  }
+  .u436.is-del .u436-sheet { animation: u436-drop .55s var(--ux-ease) forwards; }
+  @keyframes u436-drop {
+    0% { opacity: 0; transform: translateY(-34px) rotate(-10deg); }
+    45% { opacity: 1; transform: translateY(2px) rotate(4deg); }
+    100% { opacity: 0; transform: translateY(14px) scale(.7); }
+  }
+  .u436-title { font-size: 16px; font-weight: 700; color: var(--ux-ink); }
+  .u436-desc { margin-top: 6px; font-size: 12.5px; color: var(--ux-ink-2); line-height: 1.45; }
+  .u436-kb { margin-top: 8px; font-size: 11px; color: var(--ux-ink-3); }
+  .u436-acts { display: flex; gap: 10px; width: 100%; margin-top: 18px; }
+  .u436-btn {
+    flex: 1;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--ux-line-2);
+    background: var(--ux-surface-3);
+    color: var(--ux-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .u436-btn.is-del {
+    border-color: transparent;
+    background: var(--ux-danger);
+    color: #0b0c12;
+  }
+  .u436-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ux, .ux *, .ux *::before, .ux *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, .65);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: #141720; border: 1px solid #2a3042; border-radius: 12px;
+    padding: 18px; width: 340px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal input {
+    background: #0d0f15; border: 1px solid #2b3144; color: #fff;
+    border-radius: 7px; padding: 8px 10px; font-size: 13px;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand-row">
+      <div class="brand"><span class="brand-dot"></span>WormGPT</div>
+    </div>
+    <button id="newChatBtn" class="btn-new" type="button">+ Cuộc trò chuyện mới</button>
+    <a class="api-dev-link" href="#api-developer" onclick="event.preventDefault(); document.getElementById('paramsPanel').classList.add('show'); document.getElementById('msgInput').focus();">&gt;_ API Developer</a>
+    <div class="side-section-label">LỊCH SỬ TRÒ CHUYỆN</div>
+    <div class="side-actions">
+      <button id="exportBtn" class="btn-sm" type="button">Xuất JSON</button>
+      <button id="clearAllBtn" class="btn-sm" type="button">Xóa hết</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+    <div class="user-box">
+      <div>
+        <span id="userLabel">Chưa đăng nhập</span>
+        <span id="adminBadge" class="badge-admin" style="display:none">ADMIN</span>
+      </div>
+      <button id="logoutBtn" class="btn-sm" type="button" style="flex:0">Thoát</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <select id="modelSelect" class="model-select">
+          <option value="openrouter/free">WormGPT Model V1.0</option>
+          <option value="nvidia/nemotron-3.5-super-vl:free">WormGPT Vision / Reasoning</option>
+        </select>
+
+        <!-- #429 Search autocomplete -->
+        <div class="ux u429">
+          <div class="u429-w">
+            <label class="u429-f">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+              <input class="u429-in" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Search" placeholder="Tìm lịch sử, model..." autocomplete="off" spellcheck="false">
+              <kbd class="u429-kb" aria-hidden="true"></kbd>
+            </label>
+            <div class="u429-dd"><i class="u429-pill" aria-hidden="true"></i><div class="u429-lb" role="listbox"></div></div>
+          </div>
+          <p class="u429-live" role="status"></p>
+        </div>
+
+        <!-- #084 Voice-reactive dot loader -->
+        <div class="ux u084" data-s="idle" aria-label="Voice dot loader">
+          <span class="u084-lab" aria-live="polite">Idle</span>
+          <div class="u084-dots" aria-hidden="true">
+            <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i>
+          </div>
+          <p class="u084-say dim" aria-live="polite">Hold mic</p>
+          <button class="u084-mic" type="button" aria-label="Hold to talk">
+            <svg viewBox="0 0 28 28" aria-hidden="true">
+              <rect x="10" y="4" width="8" height="13" rx="4"/>
+              <path d="M6.5 13.5a7.5 7.5 0 0 0 15 0M14 21v3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <span class="pill-tag">Local 8000</span>
+        <span class="pill-credit">FREE</span>
+        <button id="openRegisterBtn" class="btn-sm" type="button">Đăng ký</button>
+        <button id="openLoginBtn" class="btn-sm" type="button">Đăng nhập</button>
+        <button id="checkUpdateBtn" class="btn-sm" type="button">Cập nhật</button>
+      </div>
+    </header>
+
+    <div id="chatArea" class="chat-area"></div>
+
+    <div class="composer-wrap">
+      <div class="composer" id="dropZone">
+        <!-- #432 File upload -->
+        <div class="ux u432" id="u432Drop">
+          <div class="u432-dz" tabindex="0" role="button" aria-label="Upload a file">
+            <div class="u432-idle">
+              <span class="u432-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9.5 12 4.5l5 5"/><path d="M5 15v2.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
+              <b>Kéo thả ảnh vào đây</b><b aria-hidden="true">Thả để tải ảnh lên</b>
+              <small>hoặc <button type="button" class="u432-br" tabindex="-1">chọn tệp</button> · tối đa 10 MB</small>
+            </div>
+            <div class="u432-up" aria-hidden="true">
+              <div class="u432-st">
+                <svg class="u432-ring" viewBox="0 0 100 100"><circle class="tk" cx="50" cy="50" r="46"/><circle class="pg" cx="50" cy="50" r="46"/></svg>
+                <svg class="u432-doc" viewBox="0 0 50 62"><path class="pp" d="M6 1h26l15 15v39a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6z"/><path class="fd" d="M32 1v10a5 5 0 0 0 5 5h10z"/><rect class="ln" x="9" y="22" width="24" height="3" rx="1.5"/><rect class="ln" x="9" y="29" width="30" height="3" rx="1.5"/><rect class="tg" x="-4" y="40" width="28" height="14" rx="3.5"/><text x="10" y="50" text-anchor="middle">IMG</text></svg>
+                <span class="u432-ok"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+              </div>
+              <p class="u432-nm"></p>
+            </div>
+            <input class="u432-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+          </div>
+          <p class="u432-live" role="status"></p>
+        </div>
+
+        <div id="previewBar" class="preview-bar">
+          <img id="previewImg" alt="Ảnh xem trước" />
+          <span id="previewName" style="font-size:12px;color:#cbd5e1"></span>
+          <button id="removeImgBtn" class="btn-sm" type="button" style="flex:0">Xóa ảnh</button>
+        </div>
+        <textarea id="msgInput" placeholder="Nhập tin nhắn..."></textarea>
+        <div id="paramsPanel" class="params-panel">
+          <label>Temp: <input id="tempInput" type="number" step="0.1" min="0" max="2" value="0.7" /></label>
+          <label>Max tokens: <input id="tokensInput" type="number" step="100" min="100" max="8000" value="1500" /></label>
+        </div>
+        <div class="toolbar">
+          <div class="tool-left">
+            <input id="fileInput" type="file" accept="image/*" hidden />
+            <button id="attachBtn" class="tool-btn" type="button">Đính kèm</button>
+            <button id="searchBtn" class="tool-btn" type="button">Agent: TẮT</button>
+            <button id="paramsBtn" class="tool-btn" type="button">Tham số</button>
+          </div>
+          <button id="sendBtn" class="send-btn" type="button" disabled title="Gửi">↑</button>
+        </div>
+      </div>
+      <div class="composer-note">Nhấn Shift + Enter để xuống dòng mới. WormGPT có thể tạo ra nội dung phục vụ mục đích nghiên cứu. Hãy sử dụng một cách có trách nhiệm.</div>
+    </div>
+  </div>
+
+  <!-- #436 Delete confirmation -->
+  <div class="ux u436" id="u436Dialog" role="dialog" aria-modal="true" aria-labelledby="u436Title">
+    <div class="u436-card">
+      <div class="u436-st" aria-hidden="true">
+        <div class="u436-sheet"></div>
+        <svg class="u436-bin" viewBox="0 0 64 72">
+          <path fill="#343a4d" d="M14 22h36l-3 42a5 5 0 0 1-5 4H22a5 5 0 0 1-5-4L14 22z"/>
+          <g class="u436-lid">
+            <rect x="10" y="14" width="44" height="6" rx="3" fill="#ff7d8c"/>
+            <path d="M26 14v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="#ff7d8c" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <h3 class="u436-title" id="u436Title">Xác nhận xóa</h3>
+      <p class="u436-desc" id="u436Desc">Hành động này không thể hoàn tác.</p>
+      <div class="u436-kb">Nhấn phím Delete để xóa · Esc để hủy</div>
+      <div class="u436-acts">
+        <button type="button" class="u436-btn" id="u436Cancel">Hủy</button>
+        <button type="button" class="u436-btn is-del" id="u436Confirm">Xóa</button>
+      </div>
+      <p class="u436-live" role="status"></p>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="authTitle" style="font-size:15px">Đăng nhập</h3>
+      <input id="authUser" type="text" placeholder="Tên đăng nhập" />
+      <input id="authPass" type="password" placeholder="Mật khẩu" />
+      <div id="authErr" style="color:#f87171;font-size:12px"></div>
+      <div class="modal-actions">
+        <button id="authCancelBtn" class="btn-sm" type="button" style="flex:0">Hủy</button>
+        <button id="authSubmitBtn" class="btn-new" type="button" style="padding:6px 12px">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    let authToken = localStorage.getItem("wg_token") || "";
+    let currentUser = localStorage.getItem("wg_user") || "";
+    let isAdmin = localStorage.getItem("wg_admin") === "1";
+    let sessions = JSON.parse(localStorage.getItem("wg_sessions") || "[]");
+    let activeSessionId = localStorage.getItem("wg_active") || "";
+    let attachedImageBase64 = "";
+    let attachedImageName = "";
+    let useSearch = false;
+    let authMode = "login";
+
+    const chatArea = document.getElementById("chatArea");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const modelSelect = document.getElementById("modelSelect");
+    const historyList = document.getElementById("historyList");
+    const previewBar = document.getElementById("previewBar");
+    const previewImg = document.getElementById("previewImg");
+    const previewName = document.getElementById("previewName");
+    const u432Drop = document.getElementById("u432Drop");
+
+    function updateSendState() {
+      const unlocked = Boolean(authToken || currentUser);
+      const hasContent = Boolean(msgInput.value.trim() || attachedImageBase64);
+      sendBtn.disabled = !(unlocked && hasContent);
+    }
+
+    function syncUserUI() {
+      const userLabel = document.getElementById("userLabel");
+      const adminBadge = document.getElementById("adminBadge");
+      if (currentUser) {
+        userLabel.textContent = currentUser;
+        adminBadge.style.display = isAdmin ? "inline-block" : "none";
+      } else {
+        userLabel.textContent = "Chưa đăng nhập";
+        adminBadge.style.display = "none";
+      }
+      updateSendState();
+    }
+
+    function ensureSession() {
+      if (!sessions.length) {
+        const id = "s_" + Date.now();
+        sessions = [{ id, title: "Cuộc trò chuyện mới", messages: [] }];
+        activeSessionId = id;
+      } else if (!sessions.some((s) => s.id === activeSessionId)) {
+        activeSessionId = sessions[0].id;
+      }
+      saveState();
+    }
+
+    function getActiveSession() {
+      ensureSession();
+      return sessions.find((s) => s.id === activeSessionId);
+    }
+
+    function saveState() {
+      localStorage.setItem("wg_sessions", JSON.stringify(sessions));
+      localStorage.setItem("wg_active", activeSessionId);
+      localStorage.setItem("wg_token", authToken);
+      localStorage.setItem("wg_user", currentUser);
+      localStorage.setItem("wg_admin", isAdmin ? "1" : "0");
+    }
+
+    function setAttachedImage(dataUrl, name) {
+      attachedImageBase64 = dataUrl || "";
+      attachedImageName = name || "";
+      if (attachedImageBase64) {
+        previewImg.src = attachedImageBase64;
+        previewName.textContent = attachedImageName;
+        previewBar.classList.add("show");
+      } else {
+        previewImg.src = "";
+        previewName.textContent = "";
+        previewBar.classList.remove("show");
+      }
+      updateSendState();
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = "";
+      const visibleSessions = sessions.filter((s) => s.messages.length > 0 || sessions.length > 1);
+      if (!visibleSessions.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-hist";
+        empty.textContent = "Chưa có cuộc trò chuyện nào";
+        historyList.appendChild(empty);
+      }
+      visibleSessions.forEach((s) => {
+        const row = document.createElement("div");
+        row.className = "hist-item" + (s.id === activeSessionId ? " active" : "");
+        const title = document.createElement("span");
+        title.textContent = s.title || "Cuộc trò chuyện";
+        title.style.overflow = "hidden";
+        title.style.textOverflow = "ellipsis";
+        title.style.whiteSpace = "nowrap";
+        title.onclick = () => {
+          activeSessionId = s.id;
+          saveState();
+          renderHistory();
+          renderMessages();
+        };
+        const del = document.createElement("button");
+        del.className = "hist-del";
+        del.type = "button";
+        del.textContent = "×";
+        del.onclick = (e) => {
+          e.stopPropagation();
+          openDeleteConfirm({
+            title: "Xóa cuộc trò chuyện",
+            desc: `Xóa "${s.title || "Cuộc trò chuyện"}"? Thao tác này không thể hoàn tác.`,
+            onConfirm: () => {
+              sessions = sessions.filter((x) => x.id !== s.id);
+              ensureSession();
+              renderHistory();
+              renderMessages();
+            },
+          });
+        };
+        row.appendChild(title);
+        row.appendChild(del);
+        historyList.appendChild(row);
+      });
+    }
+
+    function renderWelcomeHero() {
+      const hero = document.createElement("div");
+      hero.className = "welcome-hero";
+      hero.innerHTML = `
+        <div class="welcome-emblem">
+          <svg viewBox="0 0 28 28">
+            <path d="M14 4c5 0 9 4 9 9.5S19 24 14 24s-9-5-9-10.5C5 8 9 4 14 4z"/>
+            <path d="M9.5 12.5c2-1.5 7-1.5 9 0M10.5 17c1.8 1.5 5.2 1.5 7 0"/>
+          </svg>
+        </div>
+        <div class="welcome-title">WormGPT Ready</div>
+        <div class="welcome-sub">Trợ lý AI của bạn. Hãy bắt đầu trò chuyện!</div>
+      `;
+      return hero;
+    }
+
+    function renderMessages() {
+      const s = getActiveSession();
+      chatArea.innerHTML = "";
+      if (!s.messages.length) {
+        chatArea.appendChild(renderWelcomeHero());
+        return;
+      }
+      s.messages.forEach((m, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "msg " + (m.role === "user" ? "msg-user" : "msg-ai");
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        const raw = m.content || "";
+        const imgMatch = raw.match(/\[\[GENERATED_IMAGE:(data:image\/[^;\]]+;base64,[^\]]+)\]\]/);
+        const cleanText = raw.replace(/\[\[GENERATED_IMAGE:[^\]]+\]\]/g, "").trim();
+
+        if (m.image) {
+          const im = document.createElement("img");
+          im.src = m.image;
+          im.style.maxWidth = "240px";
+          im.style.borderRadius = "8px";
+          im.style.display = "block";
+          im.style.marginBottom = cleanText ? "8px" : "0";
+          bubble.appendChild(im);
+        }
+        if (cleanText) {
+          const t = document.createElement("div");
+          t.textContent = cleanText;
+          bubble.appendChild(t);
+        }
+        if (imgMatch) {
+          const genIm = document.createElement("img");
+          genIm.src = imgMatch[1];
+          genIm.style.maxWidth = "340px";
+          genIm.style.borderRadius = "8px";
+          genIm.style.display = "block";
+          genIm.style.marginTop = "8px";
+          bubble.appendChild(genIm);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.textContent = "Sao chép";
+        copyBtn.onclick = () => navigator.clipboard?.writeText(cleanText || raw);
+        meta.appendChild(copyBtn);
+
+        if (m.role === "user") {
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.textContent = "Gửi lại";
+          retryBtn.onclick = () => sendPrompt(m.content, m.image, idx);
+          meta.appendChild(retryBtn);
+        }
+
+        wrap.appendChild(bubble);
+        wrap.appendChild(meta);
+        chatArea.appendChild(wrap);
+      });
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    async function sendPrompt(explicitText = null, explicitImage = null, retryIndex = null) {
+      const s = getActiveSession();
+      const text = (explicitText !== null ? explicitText : msgInput.value).trim();
+      const image = explicitImage !== null ? explicitImage : attachedImageBase64;
+      if (!text && !image) return;
+
+      if (retryIndex === null) {
+        if (s.messages.length === 0) {
+          s.title = (text || "Hình ảnh").slice(0, 28);
+        }
+        s.messages.push({ role: "user", content: text, image: image || null });
+        if (explicitText === null) {
+          msgInput.value = "";
+          setAttachedImage("", "");
+          u432Drop.classList.remove("is-visible");
+        }
+      }
+
+      const aiMsg = { role: "assistant", content: "" };
+      s.messages.push(aiMsg);
+      saveState();
+      renderHistory();
+      renderMessages();
+
+      const aiIndex = s.messages.length - 1;
+      const historyPayload = s.messages
+        .slice(0, aiIndex - 1)
+        .filter((x) => x.role === "user" || x.role === "assistant")
+        .map((x) => ({ role: x.role, content: x.content || "" }));
+
+      try {
+        const resp = await fetch(`${API_BASE}/chat/stream`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            history: historyPayload,
+            image_base64: image || null,
+            use_search: useSearch,
+            model: modelSelect.value,
+            temperature: parseFloat(document.getElementById("tempInput").value) || 0.7,
+            max_tokens: parseInt(document.getElementById("tokensInput").value, 10) || 1500,
+            auth_token: authToken,
+            username: currentUser,
+          }),
+        });
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          s.messages[aiIndex].content += decoder.decode(value, { stream: true });
+          saveState();
+          renderMessages();
+        }
+      } catch (err) {
+        s.messages[aiIndex].content = `[Lỗi kết nối backend]: ${err.message}`;
+        saveState();
+        renderMessages();
+      }
+    }
+
+    msgInput.addEventListener("input", updateSendState);
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        if (!sendBtn.disabled) sendPrompt();
+      }
+    });
+    sendBtn.addEventListener("click", () => sendPrompt());
+
+    document.getElementById("newChatBtn").onclick = () => {
+      const id = "s_" + Date.now();
+      sessions.unshift({ id, title: "Cuộc trò chuyện mới", messages: [] });
+      activeSessionId = id;
+      saveState();
+      renderHistory();
+      renderMessages();
+    };
+
+    let pendingDeleteAction = null;
+    const u436Dialog = document.getElementById("u436Dialog");
+    const u436Title = document.getElementById("u436Title");
+    const u436Desc = document.getElementById("u436Desc");
+    const u436Cancel = document.getElementById("u436Cancel");
+    const u436Confirm = document.getElementById("u436Confirm");
+    const u436Live = u436Dialog.querySelector(".u436-live");
+    let u436Busy = false;
+
+    function openDeleteConfirm({ title, desc, onConfirm }) {
+      if (u436Busy) return;
+      pendingDeleteAction = onConfirm;
+      u436Title.textContent = title || "Xác nhận xóa";
+      u436Desc.textContent = desc || "Hành động này không thể hoàn tác.";
+      u436Dialog.classList.remove("is-del");
+      u436Dialog.classList.add("is-open");
+      u436Live.textContent = u436Title.textContent;
+      u436Confirm.focus();
+    }
+
+    function closeDeleteConfirm() {
+      if (u436Busy) return;
+      pendingDeleteAction = null;
+      u436Dialog.classList.remove("is-open", "is-del");
+    }
+
+    function triggerDeleteConfirm() {
+      if (u436Busy || !u436Dialog.classList.contains("is-open")) return;
+      u436Busy = true;
+      u436Dialog.classList.add("is-del");
+      u436Live.textContent = "Đang xóa";
+      const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => {
+        const fn = pendingDeleteAction;
+        pendingDeleteAction = null;
+        u436Dialog.classList.remove("is-open", "is-del");
+        u436Busy = false;
+        if (typeof fn === "function") fn();
+      }, rm ? 50 : 620);
+    }
+
+    u436Cancel.addEventListener("click", closeDeleteConfirm);
+    u436Confirm.addEventListener("click", triggerDeleteConfirm);
+    u436Dialog.addEventListener("click", (e) => {
+      if (e.target === u436Dialog) closeDeleteConfirm();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!u436Dialog.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeDeleteConfirm();
+      } else if (e.key === "Delete") {
+        e.preventDefault();
+        triggerDeleteConfirm();
+      }
+    });
+
+    document.getElementById("clearAllBtn").onclick = () => {
+      openDeleteConfirm({
+        title: "Xóa toàn bộ lịch sử",
+        desc: "Xóa tất cả cuộc trò chuyện đã lưu? Hành động này không thể hoàn tác.",
+        onConfirm: () => {
+          sessions = [];
+          ensureSession();
+          renderHistory();
+          renderMessages();
+        },
+      });
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(sessions, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wormgpt-history.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    const fileInput = document.getElementById("fileInput");
+    document.getElementById("attachBtn").onclick = () => {
+      u432Drop.classList.toggle("is-visible");
+      if (u432Drop.classList.contains("is-visible")) {
+        fileInput.click();
+      }
+    };
+
+    function handleFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        setAttachedImage(reader.result, file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fileInput.onchange = (e) => handleFile(e.target.files[0]);
+    document.getElementById("removeImgBtn").onclick = () => {
+      setAttachedImage("", "");
+      u432Drop.classList.remove("is-visible");
+    };
+
+    const dropZone = document.getElementById("dropZone");
+    dropZone.addEventListener("dragover", (e) => e.preventDefault());
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files?.[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    /* #432 File upload logic */
+    (function initFileUpload432() {
+      var root = document.getElementById("u432Drop");
+      if (!root) return;
+      var dz = root.querySelector(".u432-dz");
+      var br = root.querySelector(".u432-br");
+      var ring = root.querySelector(".u432-ring .pg");
+      var nm = root.querySelector(".u432-nm");
+      var tag = root.querySelector(".u432-doc .tg");
+      var tagT = root.querySelector(".u432-doc text");
+      var file = root.querySelector(".u432-file");
+      var live = root.querySelector(".u432-live");
+      var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var T = { ok: "Đã tải lên", big: "Vượt quá 10 MB" };
+      var COL = { pdf: "#E5484D", png: "#8E4EC6", jpg: "#0090FF", jpeg: "#0090FF", webp: "#0090FF", doc: "#2B63D9", docx: "#2B63D9", zip: "#C27A12" };
+      var busy = false, raf = 0, timers = [];
+
+      function later(fn, ms) {
+        timers.push(setTimeout(function () { if (root.isConnected) fn(); }, ms));
+      }
+      function size(b) {
+        return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + "KB" : (b / 1048576).toFixed(1) + "MB";
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"]/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+      }
+
+      function upload(f) {
+        if (busy || !f) return;
+        busy = true;
+        root.classList.add("is-visible");
+        var ext = (/\.([a-z0-9]+)$/i.exec(f.name) || [, "img"])[1].toLowerCase();
+        tag.style.setProperty("--c", COL[ext] || "#6B7280");
+        tagT.textContent = ext.slice(0, 4).toUpperCase();
+        root.classList.remove("is-done", "is-out", "is-err", "is-drag");
+        root.classList.add("is-up");
+        ring.style.strokeDashoffset = 289;
+        var tooBig = f.size > 10485760;
+        nm.innerHTML = esc(f.name) + " <small>· 0%</small>";
+        if (!tooBig && f.type && f.type.startsWith("image/")) {
+          handleFile(f);
+        }
+        var t0 = performance.now() + (rm ? 0 : 450), dur = rm ? 300 : 1500;
+        cancelAnimationFrame(raf);
+        (function step(now) {
+          if (!root.isConnected) return;
+          var k = Math.max(0, Math.min(1, (now - t0) / dur));
+          var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          if (tooBig) e = Math.min(e, .18);
+          ring.style.strokeDashoffset = (289 * (1 - e)).toFixed(1);
+          nm.querySelector("small").textContent = "· " + Math.round(e * 100) + "%";
+          if (k < 1) { raf = requestAnimationFrame(step); return; }
+          if (tooBig) {
+            root.classList.add("is-err");
+            nm.querySelector("small").textContent = "· " + T.big;
+            live.textContent = T.big;
+          } else {
+            root.classList.add("is-done");
+            nm.querySelector("small").textContent = "· " + size(f.size);
+            live.textContent = f.name + " " + T.ok;
+          }
+          later(function () {
+            root.classList.add("is-out");
+            later(function () {
+              root.classList.remove("is-up", "is-done", "is-out", "is-err");
+              busy = false;
+            }, 350);
+          }, rm ? 900 : 1700);
+        })(performance.now());
+      }
+
+      dz.addEventListener("click", function (e) { if (!busy && e.target !== file) file.click(); });
+      if (br) br.addEventListener("click", function (e) { e.stopPropagation(); if (!busy) file.click(); });
+      dz.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !busy) { e.preventDefault(); file.click(); } });
+      file.addEventListener("change", function () { upload(file.files[0]); file.value = ""; });
+
+      var depth = 0;
+      dz.addEventListener("dragenter", function (e) { e.preventDefault(); depth++; if (!busy) root.classList.add("is-drag"); });
+      dz.addEventListener("dragover", function (e) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; });
+      dz.addEventListener("dragleave", function () { depth = Math.max(0, depth - 1); if (!depth) root.classList.remove("is-drag"); });
+      dz.addEventListener("drop", function (e) {
+        e.preventDefault();
+        depth = 0;
+        root.classList.remove("is-drag");
+        if (e.dataTransfer && e.dataTransfer.files.length) upload(e.dataTransfer.files[0]);
+      });
+    })();
+
+    /* #429 Search autocomplete logic */
+    (function initSearchAutocomplete429() {
+      var root = document.querySelector(".u429");
+      if (!root) return;
+      var q = function (s) { return root.querySelector(s); };
+      var input = q(".u429-in"), kbd = q(".u429-kb"), pill = q(".u429-pill"), lb = q(".u429-lb"), live = q(".u429-live");
+      var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+      var uid = "u429" + Math.random().toString(36).slice(2, 7);
+      lb.id = uid + "lb";
+      input.setAttribute("aria-controls", lb.id);
+      kbd.textContent = mac ? "⌘K" : "Ctrl K";
+      var T = { none: "Không có kết quả", count: "{n} gợi ý" };
+      var P = {
+        doc: '<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+        project: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 8v8M12 8v5M15.5 8v3"/>',
+        job: '<rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/>'
+      };
+      var STATIC_ITEMS = [
+        ["project", "WormGPT Model V1.0", "Model"],
+        ["project", "WormGPT Vision / Reasoning", "Vision"],
+        ["doc", "Design system guide", "Design"],
+        ["doc", "Design review checklist", "Design"],
+        ["project", "Design tokens v2", "Project"],
+        ["job", "Agent Web Search", "Tool"]
+      ];
+      var list = [], act = -1;
+
+      function getData() {
+        var histItems = sessions.map(function (s) {
+          return ["doc", s.title || "Cuộc trò chuyện", "Lịch sử"];
+        });
+        return histItems.concat(STATIC_ITEMS);
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"]/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+      }
+      function hl(s, t) {
+        var i = s.toLowerCase().indexOf(t);
+        return i < 0 ? esc(s) : esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + t.length)) + "</mark>" + esc(s.slice(i + t.length));
+      }
+      function setOpen(v) {
+        root.classList.toggle("is-open", v);
+        input.setAttribute("aria-expanded", v ? "true" : "false");
+        if (!v) input.removeAttribute("aria-activedescendant");
+      }
+      function render() {
+        var t = input.value.trim().toLowerCase();
+        if (!t) { list = []; setOpen(false); return; }
+        var pool = getData();
+        list = pool.filter(function (d) {
+          return d[1].toLowerCase().indexOf(t) >= 0 || d[2].toLowerCase().indexOf(t) >= 0;
+        }).sort(function (a, b) {
+          return (a[1].toLowerCase().indexOf(t) === 0 ? 0 : 1) - (b[1].toLowerCase().indexOf(t) === 0 ? 0 : 1);
+        }).slice(0, 4);
+
+        lb.innerHTML = list.length ? list.map(function (d, i) {
+          var ic = d[0] === "person"
+            ? '<span class="u429-ic is-av" aria-hidden="true">' + esc(d[1].charAt(0)) + "</span>"
+            : '<span class="u429-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + P[d[0]] + "</svg></span>";
+          return '<div class="u429-o" role="option" id="' + uid + i + '" aria-selected="false" style="--i:' + i + '">' + ic + '<span class="u429-t">' + hl(d[1], t) + '</span><span class="u429-m">' + esc(d[2]) + '</span><span class="u429-en" aria-hidden="true">↵</span></div>';
+        }).join("") : '<div class="u429-no">' + T.none + "</div>";
+
+        var was = root.classList.contains("is-open");
+        setOpen(true);
+        if (!was) Array.prototype.forEach.call(lb.children, function (o) { o.style.animation = "none"; void o.offsetWidth; o.style.animation = ""; });
+        act = list.length ? 0 : -1;
+        paint(true);
+        live.textContent = list.length ? T.count.replace("{n}", list.length) : T.none;
+      }
+      function paint(jump) {
+        Array.prototype.forEach.call(lb.querySelectorAll(".u429-o"), function (o, i) {
+          o.setAttribute("aria-selected", i === act ? "true" : "false");
+        });
+        if (jump) { pill.style.transition = "none"; void pill.offsetWidth; }
+        pill.style.setProperty("--py", (Math.max(0, act) * 36) + "px");
+        pill.style.setProperty("--po", act >= 0 ? 1 : 0);
+        if (jump) { void pill.offsetWidth; pill.style.transition = ""; }
+        if (act >= 0) input.setAttribute("aria-activedescendant", uid + act); else input.removeAttribute("aria-activedescendant");
+      }
+      function choose(i) {
+        var d = list[i];
+        if (!d) return;
+        input.value = d[1];
+        setOpen(false);
+        live.textContent = d[1];
+        var matchedSession = sessions.find(function (s) { return (s.title || "") === d[1]; });
+        if (matchedSession) {
+          activeSessionId = matchedSession.id;
+          saveState();
+          renderHistory();
+          renderMessages();
+        } else {
+          msgInput.value = d[1];
+          msgInput.focus();
+          updateSendState();
+        }
+      }
+
+      input.addEventListener("input", render);
+      input.addEventListener("click", function () { if (!root.classList.contains("is-open") && input.value.trim()) render(); });
+      input.addEventListener("keydown", function (e) {
+        var open = root.classList.contains("is-open");
+        if ((e.key === "ArrowDown" || e.key === "ArrowUp") && list.length) {
+          e.preventDefault();
+          if (!open) { render(); return; }
+          act = (act + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
+          paint(false);
+        } else if (e.key === "Enter" && open && act >= 0) {
+          e.preventDefault();
+          choose(act);
+        } else if (e.key === "Escape" && open) {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(false);
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+          e.preventDefault();
+          input.focus({ preventScroll: true });
+          input.select();
+        }
+      });
+      q(".u429-dd").addEventListener("mousedown", function (e) { e.preventDefault(); });
+      lb.addEventListener("pointermove", function (e) {
+        var o = e.target.closest(".u429-o");
+        if (!o) return;
+        var i = Array.prototype.indexOf.call(lb.children, o);
+        if (i !== act) { act = i; paint(false); }
+      });
+      lb.addEventListener("click", function (e) {
+        var o = e.target.closest(".u429-o");
+        if (o) choose(Array.prototype.indexOf.call(lb.children, o));
+      });
+      root.addEventListener("focusout", function (e) {
+        if (e.relatedTarget && !root.contains(e.relatedTarget)) setOpen(false);
+      });
+    })();
+
+    const searchBtn = document.getElementById("searchBtn");
+    searchBtn.onclick = () => {
+      useSearch = !useSearch;
+      searchBtn.textContent = "Agent: " + (useSearch ? "BẬT" : "TẮT");
+      searchBtn.classList.toggle("active", useSearch);
+    };
+
+    const paramsPanel = document.getElementById("paramsPanel");
+    document.getElementById("paramsBtn").onclick = () => paramsPanel.classList.toggle("show");
+
+    const authModal = document.getElementById("authModal");
+    const authTitle = document.getElementById("authTitle");
+    const authUser = document.getElementById("authUser");
+    const authPass = document.getElementById("authPass");
+    const authErr = document.getElementById("authErr");
+
+    document.getElementById("openLoginBtn").onclick = () => {
+      authMode = "login";
+      authTitle.textContent = "Đăng nhập";
+      authErr.textContent = "";
+      authModal.classList.add("show");
+    };
+    document.getElementById("openRegisterBtn").onclick = () => {
+      authMode = "register";
+      authTitle.textContent = "Đăng ký";
+      authErr.textContent = "";
+      authModal.classList.add("show");
+    };
+    document.getElementById("authCancelBtn").onclick = () => authModal.classList.remove("show");
+    document.getElementById("authSubmitBtn").onclick = async () => {
+      authErr.textContent = "";
+      const endpoint = authMode === "login" ? "/auth/login" : "/auth/register";
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: authUser.value.trim(), password: authPass.value }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          authErr.textContent = data.error || "Thất bại";
+          return;
+        }
+        authToken = data.token;
+        currentUser = data.username;
+        isAdmin = Boolean(data.is_admin);
+        saveState();
+        syncUserUI();
+        authModal.classList.remove("show");
+      } catch (e) {
+        authErr.textContent = "Lỗi mạng: " + e.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      authToken = "";
+      currentUser = "";
+      isAdmin = false;
+      saveState();
+      syncUserUI();
+    };
+
+    (function initVoiceDotLoader() {
+      var root = document.querySelector(".u084");
+      if (!root) return;
+      var dots = root.querySelectorAll(".u084-dots i");
+      var mic = root.querySelector(".u084-mic");
+      var say = root.querySelector(".u084-say");
+      var lab = root.querySelector(".u084-lab");
+      var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var fallbackPhrases = [
+        "Giải thích thuật toán tìm kiếm nhị phân bằng Python",
+        "Tóm tắt nội dung chính trong đoạn này giúp mình",
+        "Kiểm tra lỗi logic trong đoạn code vừa gửi"
+      ];
+      var raf = 0, t0 = 0, ts = [], n = 0, held = false;
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      var rec = null, liveTranscript = "";
+
+      function setState(s, label) {
+        root.setAttribute("data-s", s);
+        lab.textContent = label;
+      }
+
+      function listen(now) {
+        if (!root.isConnected || root.getAttribute("data-s") !== "listen") return;
+        var t = (now - t0) / 1000, lv = 0;
+        dots.forEach(function (d, i) {
+          var v = Math.abs(Math.sin(t * 7 + i * 1.3) * 0.6 + Math.sin(t * 13 + i * 2.1) * 0.3 + Math.sin(t * 3.1) * 0.2);
+          v = rm ? 0.4 : Math.min(1, v * (0.7 + 0.3 * Math.sin(t * 2 + i)));
+          d.style.setProperty("--h", v.toFixed(3));
+          lv += v;
+        });
+        mic.style.setProperty("--lv", (lv / 5).toFixed(3));
+        raf = requestAnimationFrame(listen);
+      }
+
+      function down() {
+        if (held) return;
+        held = true;
+        liveTranscript = "";
+        ts.forEach(clearTimeout);
+        ts = [];
+        setState("listen", "Listening");
+        say.className = "u084-say dim";
+        say.textContent = "Go ahead…";
+        t0 = performance.now();
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(listen);
+
+        if (SpeechRec) {
+          try {
+            rec = new SpeechRec();
+            rec.lang = "vi-VN";
+            rec.interimResults = true;
+            rec.continuous = true;
+            rec.onresult = function (ev) {
+              var out = "";
+              for (var i = 0; i < ev.results.length; i++) {
+                out += ev.results[i][0].transcript;
+              }
+              liveTranscript = out.trim();
+            };
+            rec.onerror = function () {};
+            rec.start();
+          } catch (_) {
+            rec = null;
+          }
+        }
+      }
+
+      function up() {
+        if (!held) return;
+        held = false;
+        cancelAnimationFrame(raf);
+        dots.forEach(function (d) { d.style.setProperty("--h", 0); });
+        mic.style.setProperty("--lv", 0);
+        setState("think", "Thinking");
+        say.textContent = "";
+
+        if (rec) {
+          try { rec.stop(); } catch (_) {}
+          rec = null;
+        }
+
+        var txt = liveTranscript || fallbackPhrases[n++ % fallbackPhrases.length];
+        ts.push(setTimeout(function () {
+          if (!root.isConnected) return;
+          setState("idle", "Got it");
+          say.className = "u084-say";
+          var k = 0;
+          (function type() {
+            if (!root.isConnected) return;
+            say.innerHTML = "";
+            say.appendChild(document.createTextNode(txt.slice(0, k)));
+            if (k < txt.length) {
+              var c = document.createElement("span");
+              c.className = "c";
+              say.appendChild(c);
+              k++;
+              ts.push(setTimeout(type, rm ? 0 : 38));
+            } else {
+              msgInput.value = txt;
+              msgInput.focus();
+              updateSendState();
+            }
+          })();
+        }, rm ? 300 : 1600));
+      }
+
+      mic.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        mic.setPointerCapture(e.pointerId);
+        down();
+      });
+      mic.addEventListener("pointerup", up);
+      mic.addEventListener("pointercancel", up);
+      mic.addEventListener("keydown", function (e) {
+        if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+          e.preventDefault();
+          down();
+        }
+      });
+      mic.addEventListener("keyup", function (e) {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          up();
+        }
+      });
+      mic.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    })();
+
+    const APP_VERSION = "1.0.0";
+    document.getElementById("checkUpdateBtn").onclick = async () => {
+      const btn = document.getElementById("checkUpdateBtn");
+      const oldText = btn.textContent;
+      btn.textContent = "Đang kiểm tra...";
+      try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data.version && String(data.version) !== APP_VERSION) {
+          if (data.url) window.open(data.url, "_blank");
+          location.reload();
+          return;
+        }
+        btn.textContent = "Bản mới nhất";
+        setTimeout(() => { btn.textContent = oldText; }, 1500);
+      } catch {
+        btn.textContent = oldText;
+      }
+    };
+
+    ensureSession();
+    syncUserUI();
+    renderHistory();
+    renderMessages();
+  </script>
+</body>
+</html>
