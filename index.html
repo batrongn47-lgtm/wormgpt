@@ -24,6 +24,7 @@
     --ux-warn: #FFB26B;
     --ux-danger: #FF7D8C;
     --ux-shadow-strong: rgba(0, 0, 0, .72);
+    --ux-shadow: rgba(0, 0, 0, .45);
     --ux-ease: cubic-bezier(.2, .8, .2, 1);
     --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
   }
@@ -161,24 +162,131 @@
   .hist-del { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 14px; padding: 0 2px; }
   .hist-del:hover { color: #f87171; }
 
-  .user-box {
-    border-top: 1px solid #1c202b;
+  /* Lucian UX/UI Prompt #408 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#408 */
+  .u408 {
+    position: relative;
+    width: 100%;
     padding-top: 8px;
+    border-top: 1px solid #1c202b;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .u408-w {
+    position: relative;
+    width: 232px;
+    height: 46px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 11.5px;
+    justify-content: center;
   }
-  .badge-admin {
-    background: #ef4444;
-    color: #fff;
-    font-weight: 700;
-    font-size: 9.5px;
-    padding: 1.5px 5px;
-    border-radius: 4px;
-    margin-left: 4px;
+  .u408.is-open .u408-w {
+    height: 274px;
+    align-items: flex-start;
   }
+  .u408-av {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #FFE1CC;
+    overflow: hidden;
+    box-shadow: 0 0 0 0 transparent;
+    transition: box-shadow .3s, transform .45s var(--ux-spring);
+    cursor: pointer;
+    flex: none;
+  }
+  .u408-av:hover { transform: scale(1.05); }
+  .u408-av:active { transform: scale(.94); transition-duration: .3s, .1s; }
+  .u408-av[aria-expanded="true"] {
+    box-shadow: 0 0 0 3px var(--ux-page), 0 0 0 5px var(--ux-accent);
+  }
+  .u408 .u408-av:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+  .u408-av svg { display: block; width: 46px; height: 46px; }
+  .u408-dot {
+    position: absolute;
+    right: 58px;
+    top: 33px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ux-mint);
+    box-shadow: 0 0 0 2.5px var(--ux-page);
+    pointer-events: none;
+  }
+  .u408-m {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 54px;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--ux-surface);
+    box-shadow: inset 0 0 0 1px var(--ux-line), 0 22px 44px -18px var(--ux-shadow-strong), 0 4px 12px -6px var(--ux-shadow);
+    transform-origin: 50% -35px;
+    transform: scale(.16);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .28s var(--ux-ease), opacity .2s, visibility 0s .28s;
+    z-index: 55;
+  }
+  .u408-m::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 2px;
+    background: var(--ux-surface);
+    box-shadow: -1px -1px 0 0 var(--ux-line);
+    transform: rotate(45deg);
+  }
+  .u408.is-open .u408-m {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition: transform .55s var(--ux-spring), opacity .15s, visibility 0s;
+  }
+  .u408-m > * {
+    position: relative;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity .15s, transform .35s var(--ux-spring);
+  }
+  .u408.is-open .u408-m > * {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(70ms + var(--i) * 35ms);
+  }
+  .u408-hd { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; }
+  .u408-hd b { font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: var(--ux-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u408-hd span { font-size: 11.5px; color: var(--ux-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u408-it {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ux-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .u408-it:hover, .u408-it:focus-visible { background: var(--ux-surface-2); outline: none; }
+  .u408-it svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ux-ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .u408-it.is-out { color: var(--ux-danger); }
+  .u408-it.is-out svg { stroke: var(--ux-danger); }
+  .u408-it.is-out:hover, .u408-it.is-out:focus-visible { background: color-mix(in srgb, var(--ux-danger) 10%, transparent); }
+  .u408-hr { height: 1px; margin: 5px 4px; background: var(--ux-line); }
 
   /* Main */
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #090a0f; height: 100%; }
@@ -813,6 +921,15 @@
   .btn-danger-sm:hover:not(:disabled) { background: #dc2626; color: #fff; border-color: #dc2626; }
   .btn-danger-sm:disabled { opacity: 0.4; cursor: not-allowed; }
 
+  @media (prefers-reduced-motion: reduce) {
+    .ux, .ux *, .ux *::before, .ux *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   /* Mobile layout */
   @media (max-width: 768px) {
     .sidebar {
@@ -855,12 +972,23 @@
       <button id="clearAllBtn" class="btn-sm" type="button">Xóa hết</button>
     </div>
     <div id="historyList" class="history-list"></div>
-    <div class="user-box">
-      <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-        <span id="userLabel">Chưa đăng nhập</span>
-        <span id="adminBadge" class="badge-admin" style="display:none">ADMIN</span>
+
+    <!-- Lucian UX/UI Prompt #408 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#408 -->
+    <div class="ux u408" id="accountMenu408">
+      <div class="u408-w">
+        <button type="button" class="u408-av" aria-label="Open account menu" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 46 46" aria-hidden="true"><path d="M7 46c1.6-8.6 7.6-13 16-13s14.4 4.4 16 13z" fill="#6366F1"/><path d="M19.6 29h6.8v5.4a3.4 3.4 0 0 1-6.8 0z" fill="#E9B08C"/><circle cx="23" cy="21" r="9" fill="#F6C6A4"/><path d="M13.6 21.6c-.8-7 3.6-11.6 9.6-11.6s10.2 4.4 9.4 11c-3-.6-5.8-2.6-7.4-5.2-2.6 3.2-7 5.2-11.6 5.8z" fill="#2B2238"/><circle cx="19.6" cy="22.6" r="1" fill="#2B2238"/><circle cx="26.4" cy="22.6" r="1" fill="#2B2238"/><path d="M20.8 25.8c1.3 1 3.1 1 4.4 0" fill="none" stroke="#2B2238" stroke-width="1.2" stroke-linecap="round"/><circle cx="17.4" cy="25" r="1.4" fill="#F49B8A" opacity=".55"/><circle cx="28.6" cy="25" r="1.4" fill="#F49B8A" opacity=".55"/></svg>
+        </button>
+        <span class="u408-dot" aria-hidden="true"></span>
+        <div class="u408-m" role="menu" aria-label="Account menu">
+          <div class="u408-hd" style="--i:0"><b id="u408Name">Chưa đăng nhập</b><span id="u408Email">—</span></div>
+          <button type="button" class="u408-it" id="u408ProfileBtn" role="menuitem" tabindex="-1" style="--i:1"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="6.2" r="3.2"/><path d="M3 16c.6-3.2 3-5 6-5s5.4 1.8 6 5"/></svg><span>Profile</span></button>
+          <button type="button" class="u408-it" id="u408SettingsBtn" role="menuitem" tabindex="-1" style="--i:2"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="2.4"/><path d="M9 1.8v2M9 14.2v2M1.8 9h2M14.2 9h2M3.9 3.9l1.4 1.4M12.7 12.7l1.4 1.4M3.9 14.1l1.4-1.4M12.7 5.3l1.4-1.4"/></svg><span>Settings</span></button>
+          <button type="button" class="u408-it" id="u408HelpBtn" role="menuitem" tabindex="-1" style="--i:3"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M7 7a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4"/><path d="M9 12.8v.1"/></svg><span>Help</span></button>
+          <div class="u408-hr" role="separator" style="--i:4"></div>
+          <button type="button" class="u408-it is-out" id="u408LogoutBtn" role="menuitem" tabindex="-1" style="--i:5"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7"/><path d="M11.5 12.5 15 9l-3.5-3.5M15 9H7.5"/></svg><span>Log out</span></button>
+        </div>
       </div>
-      <button id="logoutBtn" class="btn-sm" type="button">Thoát</button>
     </div>
   </aside>
 
@@ -1138,6 +1266,36 @@
     const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
     const EYE_CLOSED_SVG = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.4 0 10 8 10 8a18.5 18.5 0 0 1-3.2 4.3"/><path d="M6.6 6.6A18.3 18.3 0 0 0 2 12s3.6 7 10 7a10.6 10.6 0 0 0 4.2-.8"/></svg>';
 
+    function formatOutOfTokenMessage(rawText) {
+      const txt = String(rawText || "");
+      const resetMatch = txt.match(/X-RateLimit-Reset[:"]*\s*[:=]\s*"?(\d{10,13})"?/i);
+      let resetHint = "Hạn mức lượt/token của API key hiện tại đã hết (có thể đổi API key khác hoặc chờ reset hạn mức).";
+      if (resetMatch) {
+        const num = Number(resetMatch[1]);
+        const ms = num > 1e12 ? num : num * 1000;
+        const dt = new Date(ms);
+        if (!Number.isNaN(dt.getTime())) {
+          resetHint = `Hạn mức lượt/token đã hết · Reset lúc ${dt.toLocaleString("vi-VN")}.`;
+        }
+      }
+      return `Hết token\n${resetHint}`;
+    }
+
+    function isOutOfTokenText(text) {
+      const t = String(text || "");
+      return (
+        t.startsWith("Hết token") ||
+        /429/.test(t) ||
+        /rate limit exceeded/i.test(t) ||
+        /free-models-per-day/i.test(t) ||
+        /insufficient_quota|quota exceeded|out of tokens|credits/i.test(t)
+      );
+    }
+
+    function normalizeStreamChunk(text) {
+      return isOutOfTokenText(text) ? formatOutOfTokenMessage(text) : text;
+    }
+
     function bindPasswordEyeToggle(btnId, inputEl) {
       const btn = document.getElementById(btnId);
       if (!btn || !inputEl) return;
@@ -1404,21 +1562,22 @@
     stopBtn.addEventListener("click", stopGeneration);
 
     function syncUserUI() {
-      const userLabel = document.getElementById("userLabel");
-      const adminBadge = document.getElementById("adminBadge");
       const adminPanelBtn = document.getElementById("openAdminPanelBtn");
+      const u408Name = document.getElementById("u408Name");
+      const u408Email = document.getElementById("u408Email");
       const loggedIn = Boolean(currentUser) && !isAccountBlocked(currentUser);
 
       authGate.classList.toggle("show", !loggedIn);
 
       if (loggedIn) {
         const acc = getAllAccountsMap()[normalizeAccountKey(currentUser)];
-        userLabel.textContent = (acc && acc.name) ? `${acc.name} · ${currentUser}` : currentUser;
-        adminBadge.style.display = isAdmin ? "inline-block" : "none";
+        const displayName = (acc && acc.name) ? acc.name : "Tài khoản";
+        if (u408Name) u408Name.textContent = isAdmin ? `${displayName} · ADMIN` : displayName;
+        if (u408Email) u408Email.textContent = currentUser;
         adminPanelBtn.style.display = isAdmin ? "inline-flex" : "none";
       } else {
-        userLabel.textContent = "Chưa đăng nhập";
-        adminBadge.style.display = "none";
+        if (u408Name) u408Name.textContent = "Chưa đăng nhập";
+        if (u408Email) u408Email.textContent = "—";
         adminPanelBtn.style.display = "none";
         document.getElementById("adminModal").classList.remove("show");
         document.getElementById("changePassModal").classList.remove("show");
@@ -1558,7 +1717,7 @@
         const bubble = document.createElement("div");
         bubble.className = "bubble";
 
-        const raw = m.content || "";
+        const raw = normalizeStreamChunk(m.content || "");
         const imgMatch = raw.match(/\[\[GENERATED_IMAGE:(data:image\/[^;\]]+;base64,[^\]]+)\]\]/);
         const cleanText = raw.replace(/\[\[GENERATED_IMAGE:[^\]]+\]\]/g, "").trim();
 
@@ -1574,6 +1733,10 @@
         if (cleanText) {
           const t = document.createElement("div");
           t.textContent = cleanText;
+          if (cleanText.startsWith("Hết token")) {
+            t.style.color = "#fda4af";
+            t.style.fontWeight = "600";
+          }
           bubble.appendChild(t);
         } else if (m.role === "assistant" && isSending && idx === s.messages.length - 1) {
           const t = document.createElement("div");
@@ -1616,7 +1779,7 @@
 
     function looksLikeHardError(text) {
       const t = (text || "").trim();
-      return !t || t.startsWith("[Lỗi OpenRouter") || t.startsWith("[Lỗi Worker]:");
+      return !t || t.startsWith("[Lỗi OpenRouter") || t.startsWith("[Lỗi Worker]:") || isOutOfTokenText(t);
     }
 
     async function streamSingleModel(targetModel, text, image, historyPayload, temp, maxTok, aiIndex, s) {
@@ -1642,7 +1805,8 @@
       });
 
       if (!resp.body) {
-        s.messages[aiIndex].content = await resp.text();
+        const fallbackRaw = await resp.text();
+        s.messages[aiIndex].content = normalizeStreamChunk(fallbackRaw);
         return s.messages[aiIndex].content;
       }
 
@@ -1654,11 +1818,11 @@
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
-        s.messages[aiIndex].content = acc;
+        s.messages[aiIndex].content = normalizeStreamChunk(acc);
         saveState();
         renderMessages();
       }
-      return acc;
+      return s.messages[aiIndex].content;
     }
 
     async function sendPrompt(explicitText = null, explicitImage = null, retryIndex = null) {
@@ -1732,7 +1896,7 @@
           if (err && err.name === "AbortError") {
             if (!lastMsg.content) lastMsg.content = "[Đã dừng phản hồi]";
           } else {
-            lastMsg.content = `[Lỗi kết nối backend]: ${err.message}`;
+            lastMsg.content = normalizeStreamChunk(`[Lỗi kết nối backend]: ${err.message}`);
           }
         }
         saveState();
@@ -2107,10 +2271,74 @@
       }
     });
 
-    document.getElementById("logoutBtn").onclick = () => {
-      forceBlockCurrentUser("Dùng tài khoản do Admin cấp");
-      setTimeout(() => gateEmail.focus(), 50);
-    };
+    /* Lucian UX/UI Prompt #408 Account menu logic */
+    (function initAccountMenu408() {
+      var root = document.getElementById("accountMenu408");
+      if (!root) return;
+      var av = root.querySelector(".u408-av");
+      var m = root.querySelector(".u408-m");
+      var w = root.querySelector(".u408-w");
+      var its = [].slice.call(root.querySelectorAll(".u408-it"));
+      var uid = "u408" + Math.random().toString(36).slice(2, 7);
+      m.id = uid;
+      av.setAttribute("aria-controls", uid);
+
+      function isOpen() { return root.classList.contains("is-open"); }
+      function open(focusAt) {
+        root.classList.add("is-open");
+        av.setAttribute("aria-expanded", "true");
+        if (focusAt != null) its[(focusAt + its.length) % its.length].focus({ preventScroll: true });
+      }
+      function close(back) {
+        if (!isOpen()) return;
+        root.classList.remove("is-open");
+        av.setAttribute("aria-expanded", "false");
+        if (back) av.focus({ preventScroll: true });
+      }
+
+      av.addEventListener("click", function () { if (isOpen()) close(); else open(); });
+      av.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(e.key === "ArrowDown" ? 0 : -1); }
+        else if (e.key === "Escape" && isOpen()) { e.stopPropagation(); close(); }
+      });
+      m.addEventListener("keydown", function (e) {
+        var i = its.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); its[(i + 1) % its.length].focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
+        else if (e.key === "Home") { e.preventDefault(); its[0].focus(); }
+        else if (e.key === "End") { e.preventDefault(); its[its.length - 1].focus(); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); }
+        else if (e.key === "Tab") close();
+      });
+
+      document.getElementById("u408ProfileBtn").addEventListener("click", function () {
+        close();
+        closeMobileDrawer();
+        if (isAdmin) document.getElementById("openAdminPanelBtn").click();
+      });
+      document.getElementById("u408SettingsBtn").addEventListener("click", function () {
+        close();
+        closeMobileDrawer();
+        paramsPanel.classList.add("show");
+        msgInput.focus();
+      });
+      document.getElementById("u408HelpBtn").addEventListener("click", function () {
+        close();
+        closeMobileDrawer();
+        paramsPanel.classList.add("show");
+      });
+      document.getElementById("u408LogoutBtn").addEventListener("click", function () {
+        close();
+        forceBlockCurrentUser("Dùng tài khoản do Admin cấp");
+        setTimeout(function () { gateEmail.focus(); }, 50);
+      });
+
+      function outside(e) {
+        if (!root.isConnected) { document.removeEventListener("pointerdown", outside, true); return; }
+        if (isOpen() && !w.contains(e.target)) close();
+      }
+      document.addEventListener("pointerdown", outside, true);
+    })();
 
     /* Admin Account Creation & Management Logic */
     const adminModal = document.getElementById("adminModal");
