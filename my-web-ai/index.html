@@ -868,7 +868,7 @@
       </div>
 
       <div class="top-right">
-        <span class="pill-tag">Local 8000</span>
+        <span class="pill-tag">Worker Live</span>
         <span class="pill-credit">FREE</span>
         <button id="openRegisterBtn" class="btn-sm" type="button">Đăng ký</button>
         <button id="openLoginBtn" class="btn-sm" type="button">Đăng nhập</button>
@@ -952,8 +952,8 @@
   <div id="authModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="authTitle" style="font-size:15px">Đăng nhập</h3>
-      <input id="authUser" type="text" placeholder="Tên đăng nhập" />
-      <input id="authPass" type="password" placeholder="Mật khẩu" />
+      <input id="authUser" type="text" placeholder="Gmail / Tên đăng nhập" autocomplete="username" />
+      <input id="authPass" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
       <div id="authErr" style="color:#f87171;font-size:12px"></div>
       <div class="modal-actions">
         <button id="authCancelBtn" class="btn-sm" type="button" style="flex:0">Hủy</button>
@@ -963,16 +963,23 @@
   </div>
 
   <script>
-    const API_BASE = "http://127.0.0.1:8000";
+    const API_BASE = "https://restless-cake-8e77.batrongn47.workers.dev";
+    const BUILTIN_ACCOUNTS = {
+      "gpt@gmail.com": { password: "123456", isAdmin: false, roleLabel: "Khách" },
+      "o(n)@gmail.com": { password: "115070", isAdmin: true, roleLabel: "Admin" }
+    };
+    const USERS_STORAGE_KEY = "wg_registered_accounts_v1";
+
     let authToken = localStorage.getItem("wg_token") || "";
     let currentUser = localStorage.getItem("wg_user") || "";
     let isAdmin = localStorage.getItem("wg_admin") === "1";
-    let sessions = JSON.parse(localStorage.getItem("wg_sessions") || "[]");
-    let activeSessionId = localStorage.getItem("wg_active") || "";
+    let sessions = [];
+    let activeSessionId = "";
     let attachedImageBase64 = "";
     let attachedImageName = "";
     let useSearch = false;
     let authMode = "login";
+    let isSending = false;
 
     const chatArea = document.getElementById("chatArea");
     const msgInput = document.getElementById("msgInput");
@@ -984,10 +991,54 @@
     const previewName = document.getElementById("previewName");
     const u432Drop = document.getElementById("u432Drop");
 
+    function normalizeAccountKey(id) {
+      return (id || "guest_default").trim().toLowerCase();
+    }
+
+    function getAccountStoreKey(id) {
+      return "wg_account_data_" + encodeURIComponent(normalizeAccountKey(id));
+    }
+
+    function getCustomAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveCustomAccounts(map) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function loadAccountData(id) {
+      const key = getAccountStoreKey(id);
+      let parsed = null;
+      try {
+        parsed = JSON.parse(localStorage.getItem(key) || "null");
+      } catch (_) {
+        parsed = null;
+      }
+
+      if (!parsed && !id) {
+        try {
+          const legacySessions = JSON.parse(localStorage.getItem("wg_sessions") || "[]");
+          const legacyActive = localStorage.getItem("wg_active") || "";
+          if (Array.isArray(legacySessions) && legacySessions.length) {
+            parsed = { sessions: legacySessions, activeSessionId: legacyActive };
+          }
+        } catch (_) {}
+      }
+
+      sessions = Array.isArray(parsed?.sessions) ? parsed.sessions : [];
+      activeSessionId = parsed?.activeSessionId || "";
+      ensureSession();
+    }
+
     function updateSendState() {
-      const unlocked = Boolean(authToken || currentUser);
       const hasContent = Boolean(msgInput.value.trim() || attachedImageBase64);
-      sendBtn.disabled = !(unlocked && hasContent);
+      sendBtn.disabled = !(!isSending && hasContent);
+      sendBtn.title = isSending ? "Đang gửi..." : "Gửi";
     }
 
     function syncUserUI() {
@@ -997,7 +1048,7 @@
         userLabel.textContent = currentUser;
         adminBadge.style.display = isAdmin ? "inline-block" : "none";
       } else {
-        userLabel.textContent = "Chưa đăng nhập";
+        userLabel.textContent = "Chế độ mặc định";
         adminBadge.style.display = "none";
       }
       updateSendState();
@@ -1005,13 +1056,12 @@
 
     function ensureSession() {
       if (!sessions.length) {
-        const id = "s_" + Date.now();
+        const id = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
         sessions = [{ id, title: "Cuộc trò chuyện mới", messages: [] }];
         activeSessionId = id;
       } else if (!sessions.some((s) => s.id === activeSessionId)) {
         activeSessionId = sessions[0].id;
       }
-      saveState();
     }
 
     function getActiveSession() {
@@ -1020,8 +1070,11 @@
     }
 
     function saveState() {
-      localStorage.setItem("wg_sessions", JSON.stringify(sessions));
-      localStorage.setItem("wg_active", activeSessionId);
+      ensureSession();
+      localStorage.setItem(
+        getAccountStoreKey(currentUser),
+        JSON.stringify({ sessions, activeSessionId })
+      );
       localStorage.setItem("wg_token", authToken);
       localStorage.setItem("wg_user", currentUser);
       localStorage.setItem("wg_admin", isAdmin ? "1" : "0");
@@ -1077,6 +1130,7 @@
             onConfirm: () => {
               sessions = sessions.filter((x) => x.id !== s.id);
               ensureSession();
+              saveState();
               renderHistory();
               renderMessages();
             },
@@ -1169,36 +1223,40 @@
     }
 
     async function sendPrompt(explicitText = null, explicitImage = null, retryIndex = null) {
+      if (isSending) return;
       const s = getActiveSession();
       const text = (explicitText !== null ? explicitText : msgInput.value).trim();
       const image = explicitImage !== null ? explicitImage : attachedImageBase64;
       if (!text && !image) return;
 
-      if (retryIndex === null) {
-        if (s.messages.length === 0) {
-          s.title = (text || "Hình ảnh").slice(0, 28);
-        }
-        s.messages.push({ role: "user", content: text, image: image || null });
-        if (explicitText === null) {
-          msgInput.value = "";
-          setAttachedImage("", "");
-          u432Drop.classList.remove("is-visible");
-        }
-      }
-
-      const aiMsg = { role: "assistant", content: "" };
-      s.messages.push(aiMsg);
-      saveState();
-      renderHistory();
-      renderMessages();
-
-      const aiIndex = s.messages.length - 1;
-      const historyPayload = s.messages
-        .slice(0, aiIndex - 1)
-        .filter((x) => x.role === "user" || x.role === "assistant")
-        .map((x) => ({ role: x.role, content: x.content || "" }));
+      isSending = true;
+      updateSendState();
 
       try {
+        if (retryIndex === null) {
+          if (s.messages.length === 0) {
+            s.title = (text || "Hình ảnh").slice(0, 28);
+          }
+          s.messages.push({ role: "user", content: text, image: image || null });
+          if (explicitText === null) {
+            msgInput.value = "";
+            setAttachedImage("", "");
+            u432Drop.classList.remove("is-visible");
+          }
+        }
+
+        const aiMsg = { role: "assistant", content: "" };
+        s.messages.push(aiMsg);
+        saveState();
+        renderHistory();
+        renderMessages();
+
+        const aiIndex = s.messages.length - 1;
+        const historyPayload = s.messages
+          .slice(0, aiIndex - 1)
+          .filter((x) => x.role === "user" || x.role === "assistant")
+          .map((x) => ({ role: x.role, content: x.content || "" }));
+
         const resp = await fetch(`${API_BASE}/chat/stream`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1215,6 +1273,13 @@
           }),
         });
 
+        if (!resp.body) {
+          s.messages[aiIndex].content = await resp.text();
+          saveState();
+          renderMessages();
+          return;
+        }
+
         const reader = resp.body.getReader();
         const decoder = new TextDecoder();
         while (true) {
@@ -1225,9 +1290,15 @@
           renderMessages();
         }
       } catch (err) {
-        s.messages[aiIndex].content = `[Lỗi kết nối backend]: ${err.message}`;
+        const lastMsg = s.messages[s.messages.length - 1];
+        if (lastMsg && lastMsg.role === "assistant") {
+          lastMsg.content = `[Lỗi kết nối backend]: ${err.message}`;
+        }
         saveState();
         renderMessages();
+      } finally {
+        isSending = false;
+        updateSendState();
       }
     }
 
@@ -1238,10 +1309,12 @@
         if (!sendBtn.disabled) sendPrompt();
       }
     });
-    sendBtn.addEventListener("click", () => sendPrompt());
+    sendBtn.addEventListener("click", () => {
+      if (!sendBtn.disabled) sendPrompt();
+    });
 
     document.getElementById("newChatBtn").onclick = () => {
-      const id = "s_" + Date.now();
+      const id = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       sessions.unshift({ id, title: "Cuộc trò chuyện mới", messages: [] });
       activeSessionId = id;
       saveState();
@@ -1309,10 +1382,11 @@
     document.getElementById("clearAllBtn").onclick = () => {
       openDeleteConfirm({
         title: "Xóa toàn bộ lịch sử",
-        desc: "Xóa tất cả cuộc trò chuyện đã lưu? Hành động này không thể hoàn tác.",
+        desc: "Xóa tất cả cuộc trò chuyện đã lưu của tài khoản hiện tại?",
         onConfirm: () => {
           sessions = [];
           ensureSession();
+          saveState();
           renderHistory();
           renderMessages();
         },
@@ -1324,7 +1398,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "wormgpt-history.json";
+      a.download = `wormgpt-history-${normalizeAccountKey(currentUser)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     };
@@ -1611,45 +1685,93 @@
       authTitle.textContent = "Đăng nhập";
       authErr.textContent = "";
       authModal.classList.add("show");
+      authUser.focus();
     };
     document.getElementById("openRegisterBtn").onclick = () => {
       authMode = "register";
-      authTitle.textContent = "Đăng ký";
+      authTitle.textContent = "Đăng ký tài khoản";
       authErr.textContent = "";
       authModal.classList.add("show");
+      authUser.focus();
     };
     document.getElementById("authCancelBtn").onclick = () => authModal.classList.remove("show");
-    document.getElementById("authSubmitBtn").onclick = async () => {
+
+    function applyLoggedInUser(email, adminFlag, tokenValue) {
+      saveState();
+      currentUser = email;
+      isAdmin = Boolean(adminFlag);
+      authToken = tokenValue || ("local_tok_" + btoa(unescape(encodeURIComponent(email))));
+      loadAccountData(currentUser);
+      saveState();
+      syncUserUI();
+      renderHistory();
+      renderMessages();
+      authModal.classList.remove("show");
+      authPass.value = "";
+    }
+
+    document.getElementById("authSubmitBtn").onclick = () => {
       authErr.textContent = "";
-      const endpoint = authMode === "login" ? "/auth/login" : "/auth/register";
-      try {
-        const res = await fetch(`${API_BASE}${endpoint}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: authUser.value.trim(), password: authPass.value }),
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          authErr.textContent = data.error || "Thất bại";
+      const rawUser = authUser.value.trim();
+      const lowerUser = rawUser.toLowerCase();
+      const pass = authPass.value;
+
+      if (!rawUser || !pass) {
+        authErr.textContent = "Vui lòng nhập đầy đủ Gmail/tên đăng nhập và mật khẩu.";
+        return;
+      }
+
+      const customAccounts = getCustomAccounts();
+
+      if (authMode === "register") {
+        if (BUILTIN_ACCOUNTS[lowerUser] || customAccounts[lowerUser]) {
+          authErr.textContent = "Tài khoản này đã tồn tại.";
           return;
         }
-        authToken = data.token;
-        currentUser = data.username;
-        isAdmin = Boolean(data.is_admin);
-        saveState();
-        syncUserUI();
-        authModal.classList.remove("show");
-      } catch (e) {
-        authErr.textContent = "Lỗi mạng: " + e.message;
+        customAccounts[lowerUser] = { password: pass, isAdmin: false, displayName: rawUser };
+        saveCustomAccounts(customAccounts);
+        applyLoggedInUser(rawUser, false, "");
+        return;
       }
+
+      if (BUILTIN_ACCOUNTS[lowerUser]) {
+        if (BUILTIN_ACCOUNTS[lowerUser].password !== pass) {
+          authErr.textContent = "Sai mật khẩu.";
+          return;
+        }
+        applyLoggedInUser(lowerUser, BUILTIN_ACCOUNTS[lowerUser].isAdmin, "");
+        return;
+      }
+
+      if (customAccounts[lowerUser]) {
+        if (customAccounts[lowerUser].password !== pass) {
+          authErr.textContent = "Sai mật khẩu.";
+          return;
+        }
+        applyLoggedInUser(customAccounts[lowerUser].displayName || rawUser, Boolean(customAccounts[lowerUser].isAdmin), "");
+        return;
+      }
+
+      authErr.textContent = "Tài khoản không tồn tại. Hãy kiểm tra lại hoặc bấm Đăng ký.";
     };
 
+    authPass.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("authSubmitBtn").click();
+      }
+    });
+
     document.getElementById("logoutBtn").onclick = () => {
+      saveState();
       authToken = "";
       currentUser = "";
       isAdmin = false;
+      loadAccountData("");
       saveState();
       syncUserUI();
+      renderHistory();
+      renderMessages();
     };
 
     (function initVoiceDotLoader() {
@@ -1802,7 +1924,8 @@
       }
     };
 
-    ensureSession();
+    loadAccountData(currentUser);
+    saveState();
     syncUserUI();
     renderHistory();
     renderMessages();
