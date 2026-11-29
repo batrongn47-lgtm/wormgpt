@@ -191,13 +191,13 @@
     flex-wrap: wrap;
   }
   .top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .model-select {
+  .model-select, .ver-select {
     background: #141822;
     color: #f3f4f6;
     border: 1px solid #262c3d;
     border-radius: 8px;
     padding: 6px 10px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pill-tag {
@@ -379,7 +379,7 @@
   .ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
   .ux [hidden] { display: none !important; }
 
-  /* Lucian UX/UI Prompt #084 */
+  /* #084 Voice-reactive dot loader */
   .u084 {
     display: inline-flex;
     align-items: center;
@@ -475,8 +475,8 @@
   .u084[data-s="listen"] .u084-mic::before { opacity: .5; }
   .u084-mic:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 4px; }
 
-  /* Lucian UX/UI Prompt #429 */
-  .u429 { position: relative; width: 250px; height: 34px; }
+  /* #429 Search autocomplete */
+  .u429 { position: relative; width: 230px; height: 34px; }
   .u429-w { position: relative; width: 100%; }
   .u429-f {
     position: relative;
@@ -608,7 +608,7 @@
   .u429-no { padding: 10px; font-size: 12px; color: var(--ux-ink-3); }
   .u429-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* Lucian UX/UI Prompt #432 */
+  /* #432 File upload */
   .u432 { position: relative; width: 100%; margin-bottom: 4px; display: none; }
   .u432.is-visible, .u432.is-drag, .u432.is-up { display: block; }
   .u432-dz {
@@ -715,11 +715,11 @@
   .u432-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .u432-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* Lucian UX/UI Prompt #436 */
+  /* #436 Delete confirmation */
   .u436 {
     position: fixed;
     inset: 0;
-    z-index: 70;
+    z-index: 90;
     display: grid;
     place-items: center;
     padding: 16px;
@@ -785,16 +785,73 @@
   }
   .u436-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+  /* Full-screen Unified Auth Gate when logged out */
+  .auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: radial-gradient(circle at 50% 25%, rgba(239, 68, 68, .14), #07080d 70%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .auth-gate.show { display: flex; }
+  .auth-gate-card {
+    width: 370px;
+    max-width: 100%;
+    background: #131620;
+    border: 1px solid #283044;
+    border-radius: 16px;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+  }
+  .auth-gate-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .auth-gate-head svg {
+    width: 26px;
+    height: 26px;
+    fill: #ef4444;
+  }
+  .auth-gate-card input {
+    background: #0b0d13;
+    border: 1px solid #272e40;
+    color: #f3f4f6;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .auth-gate-card input:focus {
+    border-color: #ef4444;
+  }
+  .auth-switch-link {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+    padding-top: 2px;
+  }
+  .auth-switch-link span { color: #fca5a5; font-weight: 600; }
+
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0, 0, 0, .68);
-    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
   }
   .modal-backdrop.show { display: flex; }
   .modal {
     background: #141720; border: 1px solid #2a3042; border-radius: 12px;
-    padding: 18px; width: 350px; max-width: 100%; display: flex; flex-direction: column; gap: 10px;
+    padding: 18px; width: 360px; max-width: 100%; display: flex; flex-direction: column; gap: 10px;
   }
-  .modal-wide { width: 540px; }
+  .modal-wide { width: 580px; }
   .modal input, .modal select {
     background: #0d0f15; border: 1px solid #2b3144; color: #fff;
     border-radius: 7px; padding: 8px 10px; font-size: 13px;
@@ -823,7 +880,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 260px;
+    max-height: 270px;
     overflow-y: auto;
     padding-right: 2px;
   }
@@ -838,10 +895,23 @@
     gap: 10px;
     flex-wrap: wrap;
   }
-  .admin-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .admin-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
   .admin-email { font-size: 13px; font-weight: 600; color: #f3f4f6; word-break: break-all; }
-  .admin-sub { font-size: 11px; color: #9ca3af; }
-  .admin-row-btns { display: flex; gap: 6px; flex: none; }
+  .admin-sub { font-size: 11.5px; color: #9ca3af; font-variant-numeric: tabular-nums; }
+  .admin-row-btns { display: flex; gap: 6px; flex: none; align-items: center; }
+  .eye-btn {
+    background: #171b26;
+    border: 1px solid #2c3347;
+    color: #e5e7eb;
+    border-radius: 7px;
+    width: 30px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .eye-btn:hover { border-color: #ef4444; color: #fca5a5; }
+  .eye-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .btn-danger-sm {
     background: #2b1318;
     border: 1px solid #692330;
@@ -926,9 +996,12 @@
       <div class="top-right">
         <span class="pill-tag">CyberSec Core</span>
         <span class="pill-credit">FREE</span>
+        <select id="versionSelect" class="ver-select" title="Chọn phiên bản dùng">
+          <option value="1.4.0">Bản 1.4.0 · Stable</option>
+          <option value="1.3.0">Bản 1.3.0 · CyberSec</option>
+          <option value="1.2.0">Bản 1.2.0 · Lab</option>
+        </select>
         <button id="openAdminPanelBtn" class="btn-sm btn-admin-panel" type="button" style="display:none">Quản lý TK</button>
-        <button id="openRegisterBtn" class="btn-sm" type="button">Đăng ký</button>
-        <button id="openLoginBtn" class="btn-sm" type="button">Đăng nhập</button>
         <button id="checkUpdateBtn" class="btn-sm" type="button">Cập nhật</button>
       </div>
     </header>
@@ -983,6 +1056,28 @@
     </div>
   </div>
 
+  <!-- Unified Login / Register Gate (Shown when logged out) -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-gate-card">
+      <div class="auth-gate-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073z"/>
+        </svg>
+        <div>
+          <h2 id="gateTitle" style="font-size:17px;font-weight:700;">Đăng nhập</h2>
+          <div style="font-size:12px;color:#9ca3af;">Nhập Gmail và mật khẩu để truy cập WormGPT</div>
+        </div>
+      </div>
+
+      <input id="gateEmail" type="email" placeholder="Gmail" autocomplete="username" />
+      <input id="gatePass" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
+      <div id="gateErr" style="color:#f87171;font-size:12px;min-height:16px;"></div>
+
+      <button id="gateSubmitBtn" class="btn-new" type="button" style="justify-content:center;padding:10px 14px;">Tiếp tục</button>
+      <button id="gateToggleModeBtn" class="auth-switch-link" type="button">Chưa có tài khoản? <span>Tạo tài khoản mới</span></button>
+    </div>
+  </div>
+
   <!-- #436 Delete confirmation -->
   <div class="ux u436" id="u436Dialog" role="dialog" aria-modal="true" aria-labelledby="u436Title">
     <div class="u436-card">
@@ -1007,32 +1102,19 @@
     </div>
   </div>
 
-  <!-- Login / Register Modal -->
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal">
-      <h3 id="authTitle" style="font-size:15px">Đăng nhập</h3>
-      <input id="authUser" type="text" placeholder="Gmail / Tên đăng nhập" autocomplete="username" />
-      <input id="authPass" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
-      <div id="authErr" style="color:#f87171;font-size:12px"></div>
-      <div class="modal-actions">
-        <button id="authCancelBtn" class="btn-sm" type="button" style="flex:0">Hủy</button>
-        <button id="authSubmitBtn" class="btn-new" type="button" style="padding:6px 12px">Xác nhận</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Admin Account Management Modal -->
   <div id="adminModal" class="modal-backdrop">
     <div class="modal modal-wide">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <h3 style="font-size:15px">Quản trị tài khoản & Mật khẩu</h3>
+        <h3 style="font-size:15px">Quản trị tài khoản, Tên & Mật khẩu</h3>
         <span style="font-size:11px;color:#fca5a5;background:#221216;border:1px solid #4c1d24;padding:2px 8px;border-radius:6px;">ADMIN MODE</span>
       </div>
 
       <div class="admin-create-box">
-        <div style="font-size:12px;font-weight:600;color:#e5e7eb;">Thêm tài khoản mới (Gmail + Mật khẩu)</div>
+        <div style="font-size:12px;font-weight:600;color:#e5e7eb;">Thêm tài khoản mới (Gmail + Tên + Mật khẩu)</div>
         <div class="admin-create-grid">
           <input id="newAccEmailInput" type="email" placeholder="Gmail mới (vd: usermoi@gmail.com)" />
+          <input id="newAccNameInput" type="text" placeholder="Tên hiển thị (tùy chọn)" />
           <input id="newAccPassInput" type="password" placeholder="Mật khẩu mới (tối thiểu 4 ký tự)" />
           <button id="createAccBtn" class="btn-new" type="button" style="padding:7px 12px;flex:0;white-space:nowrap;">+ Thêm TK</button>
         </div>
@@ -1047,17 +1129,18 @@
     </div>
   </div>
 
-  <!-- Admin Change Password Sub-Modal -->
-  <div id="changePassModal" class="modal-backdrop" style="z-index:65;">
+  <!-- Admin Edit Account / Password Sub-Modal -->
+  <div id="changePassModal" class="modal-backdrop" style="z-index:70;">
     <div class="modal">
-      <h3 style="font-size:15px">Đổi mật khẩu tài khoản</h3>
+      <h3 style="font-size:15px">Sửa tên & Đổi mật khẩu</h3>
       <div id="changePassTargetLabel" style="font-size:12px;color:#fca5a5;"></div>
-      <input id="newPassInput" type="password" placeholder="Nhập mật khẩu mới (ít nhất 4 ký tự)" />
+      <input id="editAccNameInput" type="text" placeholder="Tên hiển thị / Tên tài khoản" />
+      <input id="newPassInput" type="password" placeholder="Mật khẩu mới (ít nhất 4 ký tự)" />
       <input id="confirmNewPassInput" type="password" placeholder="Nhập lại mật khẩu mới" />
       <div id="changePassErr" style="color:#f87171;font-size:12px"></div>
       <div class="modal-actions">
         <button id="changePassCancelBtn" class="btn-sm" type="button" style="flex:0">Hủy</button>
-        <button id="changePassSaveBtn" class="btn-new" type="button" style="padding:6px 12px">Lưu mật khẩu</button>
+        <button id="changePassSaveBtn" class="btn-new" type="button" style="padding:6px 12px">Lưu thay đổi</button>
       </div>
     </div>
   </div>
@@ -1073,42 +1156,53 @@
     ].join("\n");
 
     const BUILTIN_ACCOUNTS = {
-      "gpt@gmail.com": { password: "123456", isAdmin: false, roleLabel: "Khách", protectedRoot: false },
-      "o(n)@gmail.com": { password: "115070", isAdmin: true, roleLabel: "Admin", protectedRoot: true }
+      "gpt@gmail.com": { name: "Guest User", password: "123456", isAdmin: false, roleLabel: "Khách", protectedRoot: false },
+      "o(n)@gmail.com": { name: "Admin Root", password: "115070", isAdmin: true, roleLabel: "Admin", protectedRoot: true }
     };
     const USERS_STORAGE_KEY = "wg_registered_accounts_v2";
     const DELETED_BUILTIN_KEY = "wg_deleted_builtin_v1";
+    const SELECTED_VERSION_KEY = "wg_selected_version_v1";
 
     let authToken = localStorage.getItem("wg_token") || "";
     let currentUser = localStorage.getItem("wg_user") || "";
     let isAdmin = localStorage.getItem("wg_admin") === "1";
+    let selectedVersion = localStorage.getItem(SELECTED_VERSION_KEY) || "1.4.0";
     let sessions = [];
     let activeSessionId = "";
     let attachedImageBase64 = "";
     let attachedImageName = "";
     let useSearch = false;
-    let authMode = "login";
+    let gateMode = "login";
     let isSending = false;
     let activeAbortController = null;
     let changePassTargetKey = "";
+    const revealedAccounts = new Set();
 
     const chatArea = document.getElementById("chatArea");
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
     const stopBtn = document.getElementById("stopBtn");
     const modelSelect = document.getElementById("modelSelect");
+    const versionSelect = document.getElementById("versionSelect");
     const historyList = document.getElementById("historyList");
     const previewBar = document.getElementById("previewBar");
     const previewImg = document.getElementById("previewImg");
     const previewName = document.getElementById("previewName");
     const u432Drop = document.getElementById("u432Drop");
+    const authGate = document.getElementById("authGate");
+
+    versionSelect.value = selectedVersion;
+    versionSelect.onchange = () => {
+      selectedVersion = versionSelect.value;
+      localStorage.setItem(SELECTED_VERSION_KEY, selectedVersion);
+    };
 
     function normalizeAccountKey(id) {
-      return (id || "guest_default").trim().toLowerCase();
+      return (id || "").trim().toLowerCase();
     }
 
     function getAccountStoreKey(id) {
-      return "wg_account_data_" + encodeURIComponent(normalizeAccountKey(id));
+      return "wg_account_data_" + encodeURIComponent(normalizeAccountKey(id) || "locked");
     }
 
     function getDeletedBuiltins() {
@@ -1150,7 +1244,8 @@
         merged[lower] = {
           ...(merged[lower] || {}),
           ...custom[k],
-          displayName: custom[k].displayName || k
+          displayName: custom[k].displayName || k,
+          name: custom[k].name || (merged[lower] && merged[lower].name) || k.split("@")[0]
         };
       });
 
@@ -1168,6 +1263,7 @@
       const existing = getAllAccountsMap()[lower] || {};
       custom[lower] = {
         displayName: existing.displayName || lower,
+        name: existing.name || lower.split("@")[0],
         password: existing.password || "",
         isAdmin: Boolean(existing.isAdmin),
         roleLabel: existing.roleLabel || (existing.isAdmin ? "Admin" : "Thành viên"),
@@ -1194,6 +1290,7 @@
         saveDeletedBuiltins(Array.from(deleted));
       }
 
+      revealedAccounts.delete(lower);
       localStorage.removeItem(getAccountStoreKey(lower));
     }
 
@@ -1211,6 +1308,11 @@
     }
 
     function loadAccountData(id) {
+      if (!id) {
+        sessions = [];
+        activeSessionId = "";
+        return;
+      }
       const key = getAccountStoreKey(id);
       let parsed = null;
       try {
@@ -1258,14 +1360,21 @@
       const userLabel = document.getElementById("userLabel");
       const adminBadge = document.getElementById("adminBadge");
       const adminPanelBtn = document.getElementById("openAdminPanelBtn");
-      if (currentUser) {
-        userLabel.textContent = currentUser;
+      const loggedIn = Boolean(currentUser);
+
+      authGate.classList.toggle("show", !loggedIn);
+
+      if (loggedIn) {
+        const acc = getAllAccountsMap()[normalizeAccountKey(currentUser)];
+        userLabel.textContent = (acc && acc.name) ? `${acc.name} · ${currentUser}` : currentUser;
         adminBadge.style.display = isAdmin ? "inline-block" : "none";
         adminPanelBtn.style.display = isAdmin ? "inline-block" : "none";
       } else {
-        userLabel.textContent = "Chế độ mặc định";
+        userLabel.textContent = "Chưa đăng nhập";
         adminBadge.style.display = "none";
         adminPanelBtn.style.display = "none";
+        document.getElementById("adminModal").classList.remove("show");
+        document.getElementById("changePassModal").classList.remove("show");
       }
       updateSendState();
     }
@@ -1286,11 +1395,13 @@
     }
 
     function saveState() {
-      ensureSession();
-      localStorage.setItem(
-        getAccountStoreKey(currentUser),
-        JSON.stringify({ sessions, activeSessionId })
-      );
+      if (currentUser) {
+        ensureSession();
+        localStorage.setItem(
+          getAccountStoreKey(currentUser),
+          JSON.stringify({ sessions, activeSessionId })
+        );
+      }
       localStorage.setItem("wg_token", authToken);
       localStorage.setItem("wg_user", currentUser);
       localStorage.setItem("wg_admin", isAdmin ? "1" : "0");
@@ -1313,6 +1424,13 @@
 
     function renderHistory() {
       historyList.innerHTML = "";
+      if (!currentUser) {
+        const empty = document.createElement("div");
+        empty.className = "empty-hist";
+        empty.textContent = "Đăng nhập để xem lịch sử";
+        historyList.appendChild(empty);
+        return;
+      }
       const visibleSessions = sessions.filter((s) => s.messages.length > 0 || sessions.length > 1);
       if (!visibleSessions.length) {
         const empty = document.createElement("div");
@@ -1374,8 +1492,12 @@
     }
 
     function renderMessages() {
-      const s = getActiveSession();
       chatArea.innerHTML = "";
+      if (!currentUser) {
+        chatArea.appendChild(renderWelcomeHero());
+        return;
+      }
+      const s = getActiveSession();
       if (!s.messages.length) {
         chatArea.appendChild(renderWelcomeHero());
         return;
@@ -1443,6 +1565,10 @@
     }
 
     async function sendPrompt(explicitText = null, explicitImage = null, retryIndex = null) {
+      if (!currentUser) {
+        syncUserUI();
+        return;
+      }
       if (isSending) {
         stopGeneration();
         return;
@@ -1497,6 +1623,7 @@
             image_base64: image || null,
             use_search: useSearch,
             model: modelSelect.value,
+            app_version: selectedVersion,
             temperature: parseFloat(document.getElementById("tempInput").value) || 0.7,
             max_tokens: parseInt(document.getElementById("tokensInput").value, 10) || 2500,
             auth_token: authToken,
@@ -1554,6 +1681,7 @@
     });
 
     document.getElementById("newChatBtn").onclick = () => {
+      if (!currentUser) return syncUserUI();
       const id = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       sessions.unshift({ id, title: "Cuộc trò chuyện mới", messages: [] });
       activeSessionId = id;
@@ -1620,6 +1748,7 @@
     });
 
     document.getElementById("clearAllBtn").onclick = () => {
+      if (!currentUser) return syncUserUI();
       openDeleteConfirm({
         title: "Xóa toàn bộ lịch sử",
         desc: "Xóa tất cả cuộc trò chuyện đã lưu của tài khoản hiện tại?",
@@ -1634,6 +1763,7 @@
     };
 
     document.getElementById("exportBtn").onclick = () => {
+      if (!currentUser) return syncUserUI();
       const blob = new Blob([JSON.stringify(sessions, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1911,30 +2041,32 @@
     const paramsPanel = document.getElementById("paramsPanel");
     document.getElementById("paramsBtn").onclick = () => paramsPanel.classList.toggle("show");
 
-    const authModal = document.getElementById("authModal");
-    const authTitle = document.getElementById("authTitle");
-    const authUser = document.getElementById("authUser");
-    const authPass = document.getElementById("authPass");
-    const authErr = document.getElementById("authErr");
+    /* Unified Auth Gate Logic (Gmail + Password only) */
+    const gateTitle = document.getElementById("gateTitle");
+    const gateEmail = document.getElementById("gateEmail");
+    const gatePass = document.getElementById("gatePass");
+    const gateErr = document.getElementById("gateErr");
+    const gateToggleModeBtn = document.getElementById("gateToggleModeBtn");
 
-    document.getElementById("openLoginBtn").onclick = () => {
-      authMode = "login";
-      authTitle.textContent = "Đăng nhập";
-      authErr.textContent = "";
-      authModal.classList.add("show");
-      authUser.focus();
+    function updateGateModeUI() {
+      gateErr.textContent = "";
+      if (gateMode === "register") {
+        gateTitle.textContent = "Tạo tài khoản mới";
+        document.getElementById("gateSubmitBtn").textContent = "Tạo & Đăng nhập";
+        gateToggleModeBtn.innerHTML = "Đã có tài khoản? <span>Đăng nhập</span>";
+      } else {
+        gateTitle.textContent = "Đăng nhập";
+        document.getElementById("gateSubmitBtn").textContent = "Đăng nhập";
+        gateToggleModeBtn.innerHTML = "Chưa có tài khoản? <span>Tạo tài khoản mới</span>";
+      }
+    }
+
+    gateToggleModeBtn.onclick = () => {
+      gateMode = gateMode === "login" ? "register" : "login";
+      updateGateModeUI();
     };
-    document.getElementById("openRegisterBtn").onclick = () => {
-      authMode = "register";
-      authTitle.textContent = "Đăng ký tài khoản";
-      authErr.textContent = "";
-      authModal.classList.add("show");
-      authUser.focus();
-    };
-    document.getElementById("authCancelBtn").onclick = () => authModal.classList.remove("show");
 
     function applyLoggedInUser(email, adminFlag, tokenValue) {
-      saveState();
       currentUser = email;
       isAdmin = Boolean(adminFlag);
       authToken = tokenValue || ("local_tok_" + btoa(unescape(encodeURIComponent(email))));
@@ -1943,68 +2075,73 @@
       syncUserUI();
       renderHistory();
       renderMessages();
-      authModal.classList.remove("show");
-      authPass.value = "";
+      gatePass.value = "";
+      gateErr.textContent = "";
     }
 
-    document.getElementById("authSubmitBtn").onclick = () => {
-      authErr.textContent = "";
-      const rawUser = authUser.value.trim();
-      const lowerUser = normalizeAccountKey(rawUser);
-      const pass = authPass.value;
+    document.getElementById("gateSubmitBtn").onclick = () => {
+      gateErr.textContent = "";
+      const rawEmail = gateEmail.value.trim();
+      const lowerEmail = normalizeAccountKey(rawEmail);
+      const pass = gatePass.value;
 
-      if (!rawUser || !pass) {
-        authErr.textContent = "Vui lòng nhập đầy đủ Gmail/tên đăng nhập và mật khẩu.";
+      if (!rawEmail || !lowerEmail.includes("@") || !pass) {
+        gateErr.textContent = "Nhập Gmail hợp lệ và mật khẩu.";
         return;
       }
 
       const accountsMap = getAllAccountsMap();
 
-      if (authMode === "register") {
-        if (accountsMap[lowerUser]) {
-          authErr.textContent = "Tài khoản này đã tồn tại.";
+      if (gateMode === "register") {
+        if (accountsMap[lowerEmail]) {
+          gateErr.textContent = "Gmail này đã tồn tại.";
           return;
         }
-        upsertAccountRecord(lowerUser, {
-          displayName: rawUser,
+        upsertAccountRecord(lowerEmail, {
+          displayName: rawEmail,
+          name: rawEmail.split("@")[0],
           password: pass,
           isAdmin: false,
           roleLabel: "Thành viên",
           protectedRoot: false
         });
-        applyLoggedInUser(rawUser, false, "");
+        applyLoggedInUser(rawEmail, false, "");
         return;
       }
 
-      const targetAcc = accountsMap[lowerUser];
+      const targetAcc = accountsMap[lowerEmail];
       if (!targetAcc) {
-        authErr.textContent = "Tài khoản không tồn tại hoặc đã bị Admin xóa.";
+        gateErr.textContent = "Tài khoản không tồn tại hoặc đã bị xóa.";
         return;
       }
       if (targetAcc.password !== pass) {
-        authErr.textContent = "Sai mật khẩu.";
+        gateErr.textContent = "Sai mật khẩu.";
         return;
       }
-      applyLoggedInUser(targetAcc.displayName || rawUser, Boolean(targetAcc.isAdmin), "");
+      applyLoggedInUser(targetAcc.displayName || rawEmail, Boolean(targetAcc.isAdmin), "");
     };
 
-    authPass.addEventListener("keydown", (e) => {
+    gatePass.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        document.getElementById("authSubmitBtn").click();
+        document.getElementById("gateSubmitBtn").click();
       }
     });
 
     document.getElementById("logoutBtn").onclick = () => {
-      saveState();
+      if (currentUser) saveState();
       authToken = "";
       currentUser = "";
       isAdmin = false;
-      loadAccountData("");
+      sessions = [];
+      activeSessionId = "";
       saveState();
+      gateMode = "login";
+      updateGateModeUI();
       syncUserUI();
       renderHistory();
       renderMessages();
+      setTimeout(() => gateEmail.focus(), 50);
     };
 
     /* Admin Account Management Logic */
@@ -2012,22 +2149,28 @@
     const adminAccountList = document.getElementById("adminAccountList");
     const adminStatusMsg = document.getElementById("adminStatusMsg");
     const newAccEmailInput = document.getElementById("newAccEmailInput");
+    const newAccNameInput = document.getElementById("newAccNameInput");
     const newAccPassInput = document.getElementById("newAccPassInput");
     const createAccErr = document.getElementById("createAccErr");
     const changePassModal = document.getElementById("changePassModal");
     const changePassTargetLabel = document.getElementById("changePassTargetLabel");
+    const editAccNameInput = document.getElementById("editAccNameInput");
     const newPassInput = document.getElementById("newPassInput");
     const confirmNewPassInput = document.getElementById("confirmNewPassInput");
     const changePassErr = document.getElementById("changePassErr");
 
-    function openChangePasswordModal(accKey, displayName) {
+    const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_CLOSED_SVG = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.4 0 10 8 10 8a18.5 18.5 0 0 1-3.2 4.3"/><path d="M6.6 6.6A18.3 18.3 0 0 0 2 12s3.6 7 10 7a10.6 10.6 0 0 0 4.2-.8"/></svg>';
+
+    function openChangePasswordModal(accKey, accObj) {
       changePassTargetKey = accKey;
-      changePassTargetLabel.textContent = "Tài khoản: " + (displayName || accKey);
+      changePassTargetLabel.textContent = "Gmail: " + (accObj.displayName || accKey);
+      editAccNameInput.value = accObj.name || "";
       newPassInput.value = "";
       confirmNewPassInput.value = "";
       changePassErr.textContent = "";
       changePassModal.classList.add("show");
-      newPassInput.focus();
+      editAccNameInput.focus();
     }
 
     document.getElementById("createAccBtn").onclick = () => {
@@ -2035,6 +2178,7 @@
       adminStatusMsg.textContent = "";
       const emailRaw = newAccEmailInput.value.trim();
       const emailLower = normalizeAccountKey(emailRaw);
+      const nameRaw = newAccNameInput.value.trim() || emailRaw.split("@")[0];
       const passRaw = newAccPassInput.value;
 
       if (!emailRaw || !emailLower.includes("@")) {
@@ -2060,6 +2204,7 @@
 
       upsertAccountRecord(emailLower, {
         displayName: emailRaw,
+        name: nameRaw,
         password: passRaw,
         isAdmin: false,
         roleLabel: "Thành viên",
@@ -2067,8 +2212,9 @@
       });
 
       newAccEmailInput.value = "";
+      newAccNameInput.value = "";
       newAccPassInput.value = "";
-      adminStatusMsg.textContent = `Đã tạo tài khoản ${emailRaw} với mật khẩu mới.`;
+      adminStatusMsg.textContent = `Đã tạo tài khoản ${emailRaw} (${nameRaw}).`;
       renderAdminAccounts();
     };
 
@@ -2085,6 +2231,7 @@
       keys.forEach((key) => {
         const acc = map[key];
         const isSelf = normalizeAccountKey(currentUser) === key;
+        const isShown = revealedAccounts.has(key);
         let msgCount = 0;
         try {
           const savedData = JSON.parse(localStorage.getItem(getAccountStoreKey(key)) || "null");
@@ -2098,13 +2245,19 @@
 
         const info = document.createElement("div");
         info.className = "admin-info";
+
         const emailEl = document.createElement("div");
         emailEl.className = "admin-email";
-        emailEl.textContent = (acc.displayName || key) + (isSelf ? " (Đang đăng nhập)" : "");
+        const shownName = acc.name || key.split("@")[0];
+        emailEl.textContent = isShown
+          ? `${shownName} · ${acc.displayName || key}`
+          : `${shownName} · ${"•".repeat(Math.max(6, (acc.displayName || key).length))}`;
+        if (isSelf) emailEl.textContent += " (Đang đăng nhập)";
 
         const subEl = document.createElement("div");
         subEl.className = "admin-sub";
-        subEl.textContent = `Vai trò: ${acc.isAdmin ? "Quản trị viên (ADMIN)" : (acc.roleLabel || "Khách / Thành viên")} · Mật khẩu: ${"•".repeat(Math.max(4, (acc.password || "").length))} · ${msgCount} tin nhắn đã lưu`;
+        const shownPass = isShown ? (acc.password || "") : "•".repeat(Math.max(4, (acc.password || "").length));
+        subEl.textContent = `${acc.isAdmin ? "ADMIN" : (acc.roleLabel || "Thành viên")} · MK: ${shownPass} · ${msgCount} tin nhắn`;
 
         info.appendChild(emailEl);
         info.appendChild(subEl);
@@ -2112,13 +2265,24 @@
         const btns = document.createElement("div");
         btns.className = "admin-row-btns";
 
+        const eyeBtn = document.createElement("button");
+        eyeBtn.type = "button";
+        eyeBtn.className = "eye-btn";
+        eyeBtn.title = isShown ? "Ẩn tên và mật khẩu" : "Xem tên và mật khẩu";
+        eyeBtn.innerHTML = isShown ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+        eyeBtn.onclick = () => {
+          if (revealedAccounts.has(key)) revealedAccounts.delete(key);
+          else revealedAccounts.add(key);
+          renderAdminAccounts();
+        };
+
         const changeBtn = document.createElement("button");
         changeBtn.type = "button";
         changeBtn.className = "btn-sm";
         changeBtn.style.flex = "0";
         changeBtn.style.whiteSpace = "nowrap";
-        changeBtn.textContent = "Đổi MK";
-        changeBtn.onclick = () => openChangePasswordModal(key, acc.displayName || key);
+        changeBtn.textContent = "Sửa / Đổi MK";
+        changeBtn.onclick = () => openChangePasswordModal(key, acc);
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -2134,12 +2298,13 @@
             desc: `Xóa vĩnh viễn tài khoản "${acc.displayName || key}" cùng toàn bộ lịch sử trò chuyện riêng?`,
             onConfirm: () => {
               deleteAccountRecord(key);
-              adminStatusMsg.textContent = `Đã xóa tài khoản ${acc.displayName || key} và dữ liệu liên quan.`;
+              adminStatusMsg.textContent = `Đã xóa tài khoản ${acc.displayName || key}.`;
               renderAdminAccounts();
             }
           });
         };
 
+        btns.appendChild(eyeBtn);
         btns.appendChild(changeBtn);
         btns.appendChild(delBtn);
 
@@ -2165,19 +2330,30 @@
     document.getElementById("changePassCancelBtn").onclick = () => changePassModal.classList.remove("show");
     document.getElementById("changePassSaveBtn").onclick = () => {
       changePassErr.textContent = "";
+      const currentAcc = getAllAccountsMap()[changePassTargetKey] || {};
+      const updatedName = editAccNameInput.value.trim() || currentAcc.name || changePassTargetKey.split("@")[0];
       const p1 = newPassInput.value;
       const p2 = confirmNewPassInput.value;
-      if (!p1 || p1.length < 4) {
-        changePassErr.textContent = "Mật khẩu mới phải có ít nhất 4 ký tự.";
-        return;
+
+      const patch = { name: updatedName };
+      if (p1 || p2) {
+        if (p1.length < 4) {
+          changePassErr.textContent = "Mật khẩu mới phải có ít nhất 4 ký tự.";
+          return;
+        }
+        if (p1 !== p2) {
+          changePassErr.textContent = "Mật khẩu xác nhận không khớp.";
+          return;
+        }
+        patch.password = p1;
       }
-      if (p1 !== p2) {
-        changePassErr.textContent = "Mật khẩu xác nhận không khớp.";
-        return;
+
+      upsertAccountRecord(changePassTargetKey, patch);
+      if (normalizeAccountKey(currentUser) === changePassTargetKey) {
+        syncUserUI();
       }
-      upsertAccountRecord(changePassTargetKey, { password: p1 });
       changePassModal.classList.remove("show");
-      adminStatusMsg.textContent = `Đã cập nhật mật khẩu mới cho ${changePassTargetKey}.`;
+      adminStatusMsg.textContent = `Đã cập nhật thông tin cho ${changePassTargetKey}.`;
       renderAdminAccounts();
     };
 
@@ -2311,7 +2487,6 @@
       mic.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     })();
 
-    const APP_VERSION = "1.3.0";
     document.getElementById("checkUpdateBtn").onclick = async () => {
       const btn = document.getElementById("checkUpdateBtn");
       const oldText = btn.textContent;
@@ -2319,7 +2494,7 @@
       try {
         const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-        if (data.version && String(data.version) !== APP_VERSION) {
+        if (data.version && String(data.version) !== selectedVersion) {
           if (data.url) window.open(data.url, "_blank");
           location.reload();
           return;
@@ -2327,13 +2502,15 @@
         btn.textContent = "Bản mới nhất";
         setTimeout(() => { btn.textContent = oldText; }, 1500);
       } catch {
-        btn.textContent = oldText;
+        btn.textContent = "Bản " + selectedVersion;
+        setTimeout(() => { btn.textContent = oldText; }, 1500);
       }
     };
 
     verifySavedSession();
     loadAccountData(currentUser);
     saveState();
+    updateGateModeUI();
     syncUserUI();
     renderHistory();
     renderMessages();
