@@ -405,7 +405,7 @@
   }
   .params-panel.show { display: flex; }
   .params-panel input {
-    width: 62px;
+    width: 68px;
     background: #0d1017;
     color: #fff;
     border: 1px solid #2b3246;
@@ -870,11 +870,10 @@
         <button id="menuBtn" class="menu-btn" type="button" aria-label="Menu">☰</button>
         <select id="modelSelect" class="model-select">
           <option value="openrouter/free">Cyber Router (Free)</option>
-          <option value="nvidia/nemotron-3-ultra-550b-a55b:free">Nemotron 3 Ultra 550B</option>
           <option value="nvidia/nemotron-3.5-lightning:free">Nemotron 3.5 Lightning</option>
+          <option value="nvidia/nemotron-3-ultra-550b-a55b:free">Nemotron 3 Ultra 550B</option>
           <option value="nvidia/nemotron-3.5-super-vl:free">Nemotron 3.5 Super VL</option>
           <option value="google/gemma-4-31b-it:free">Gemma 4 31B Free</option>
-          <option value="dots-studio/dots-3-note-preview:free">Dots3 Note Free</option>
         </select>
 
         <!-- #429 Search autocomplete -->
@@ -939,7 +938,7 @@
 
         <div id="paramsPanel" class="params-panel">
           <label>Temp: <input id="tempInput" type="number" step="0.1" min="0" max="2" value="0.7" /></label>
-          <label>Tokens: <input id="tokensInput" type="number" step="100" min="100" max="8000" value="3000" /></label>
+          <label>Tokens: <input id="tokensInput" type="number" step="500" min="100" max="32000" value="8192" /></label>
         </div>
 
         <div class="toolbar">
@@ -1094,8 +1093,8 @@
       "openrouter/free",
       "nvidia/nemotron-3.5-lightning:free",
       "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "google/gemma-4-31b-it:free",
-      "dots-studio/dots-3-note-preview:free"
+      "nvidia/nemotron-3.5-super-vl:free",
+      "google/gemma-4-31b-it:free"
     ];
 
     const BUILTIN_ACCOUNTS = {
@@ -1700,7 +1699,7 @@
         const conversationHistory = s.messages
           .slice(0, aiIndex - 1)
           .filter((x) => x.role === "user" || x.role === "assistant")
-          .slice(-12)
+          .slice(-40)
           .map((x) => ({ role: x.role, content: x.content || "" }));
 
         const historyPayload = [
@@ -1709,7 +1708,7 @@
         ];
 
         const temp = parseFloat(document.getElementById("tempInput").value) || 0.7;
-        const maxTok = parseInt(document.getElementById("tokensInput").value, 10) || 3000;
+        const maxTok = parseInt(document.getElementById("tokensInput").value, 10) || 8192;
         const chosenModel = modelSelect.value;
         const candidateModels = [chosenModel, ...FALLBACK_MODELS.filter((m) => m !== chosenModel)];
 
