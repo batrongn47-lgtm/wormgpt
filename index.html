@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>WormGPT</title>
 <style>
   :root {
@@ -23,78 +23,79 @@
     --ux-mint: #7EE8C0;
     --ux-warn: #FFB26B;
     --ux-danger: #FF7D8C;
-    --ux-glass: rgba(255, 255, 255, .07);
-    --ux-glass-line: rgba(255, 255, 255, .18);
-    --ux-shadow: rgba(0, 0, 0, .45);
     --ux-shadow-strong: rgba(0, 0, 0, .72);
-    --ux-grad: linear-gradient(120deg, #B7A4FF, #7DB4FF 55%, #A5F2D3);
     --ux-ease: cubic-bezier(.2, .8, .2, 1);
     --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: #090a0f;
     color: #f3f4f6;
-    height: 100vh;
     display: flex;
-    overflow: hidden;
+    position: relative;
   }
 
-  /* Sidebar */
+  /* Sidebar (Drawer on mobile) */
   .sidebar {
-    width: 265px;
+    width: 260px;
     background: #0d0f14;
     border-right: 1px solid #1c202b;
     display: flex;
     flex-direction: column;
     padding: 12px;
-    gap: 10px;
+    gap: 8px;
+    flex: none;
+    z-index: 45;
   }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .58);
+    z-index: 40;
+  }
+  .sidebar-backdrop.show { display: block; }
+
   .brand-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 6px;
+    padding: 2px 4px;
   }
   .brand {
     font-weight: 700;
-    font-size: 16px;
+    font-size: 15px;
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     color: #f9fafb;
   }
-  .brand-logo {
-    width: 24px;
-    height: 24px;
-    display: grid;
-    place-items: center;
-    flex: none;
-  }
-  .brand-logo svg {
-    width: 24px;
-    height: 24px;
-    fill: #ef4444;
-    filter: drop-shadow(0 0 8px rgba(239, 68, 68, .45));
-  }
+  .brand-logo { width: 22px; height: 22px; display: grid; place-items: center; flex: none; }
+  .brand-logo svg { width: 22px; height: 22px; fill: #ef4444; filter: drop-shadow(0 0 8px rgba(239, 68, 68, .45)); }
+
   .btn-new {
     background: #ef4444;
     color: #fff;
     border: none;
     border-radius: 8px;
-    padding: 9px 12px;
+    padding: 8px 11px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12.5px;
     cursor: pointer;
     text-align: left;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   .btn-new:hover { background: #dc2626; }
   .api-dev-link {
-    font-size: 12px;
+    font-size: 11.5px;
     color: #9ca3af;
     padding: 4px 8px;
     border-radius: 6px;
@@ -109,19 +110,20 @@
     font-weight: 700;
     letter-spacing: .08em;
     color: #6b7280;
-    padding: 4px 8px 0;
+    padding: 2px 6px 0;
   }
   .side-actions { display: flex; gap: 6px; }
   .btn-sm {
-    flex: 1;
     background: #151822;
     color: #d1d5db;
     border: 1px solid #252b3b;
     border-radius: 7px;
-    padding: 6px 8px;
-    font-size: 12px;
+    padding: 5px 8px;
+    font-size: 11.5px;
     cursor: pointer;
+    white-space: nowrap;
   }
+  .side-actions .btn-sm { flex: 1; }
   .btn-sm:hover { background: #1d2230; color: #fff; }
   .btn-admin-panel {
     background: #221216;
@@ -130,279 +132,313 @@
     font-weight: 600;
   }
   .btn-admin-panel:hover { background: #33181e; color: #fff; }
+
   .history-list {
     flex: 1;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     margin-top: 2px;
   }
-  .empty-hist {
-    font-size: 12px;
-    color: #6b7280;
-    text-align: center;
-    padding: 24px 10px;
-  }
+  .empty-hist { font-size: 12px; color: #6b7280; text-align: center; padding: 20px 10px; }
   .hist-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 7px 9px;
+    padding: 6px 8px;
     border-radius: 7px;
-    font-size: 13px;
+    font-size: 12.5px;
     color: #cbd5e1;
     cursor: pointer;
   }
   .hist-item.active, .hist-item:hover { background: #171b26; color: #fff; }
-  .hist-del { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 14px; }
+  .hist-del { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 14px; padding: 0 2px; }
   .hist-del:hover { color: #f87171; }
+
   .user-box {
     border-top: 1px solid #1c202b;
-    padding-top: 10px;
+    padding-top: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    font-size: 12px;
+    font-size: 11.5px;
   }
   .badge-admin {
     background: #ef4444;
     color: #fff;
     font-weight: 700;
-    font-size: 10px;
-    padding: 2px 6px;
+    font-size: 9.5px;
+    padding: 1.5px 5px;
     border-radius: 4px;
-    margin-left: 5px;
+    margin-left: 4px;
   }
 
   /* Main */
-  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #090a0f; }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #090a0f; height: 100%; }
   .topbar {
-    min-height: 52px;
+    min-height: 46px;
     border-bottom: 1px solid #181c26;
     background: #0c0e13;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 16px;
-    gap: 10px;
+    padding: 5px 10px;
+    gap: 6px;
     flex-wrap: wrap;
   }
-  .top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .menu-btn {
+    display: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: #141822;
+    border: 1px solid #262c3d;
+    color: #f3f4f6;
+    font-size: 15px;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+  }
   .model-select, .ver-select {
     background: #141822;
     color: #f3f4f6;
     border: 1px solid #262c3d;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 12.5px;
+    border-radius: 7px;
+    padding: 4px 7px;
+    font-size: 11.5px;
+    height: 28px;
   }
-  .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pill-tag {
     background: #141822;
     border: 1px solid #252b3b;
-    color: #e5e7eb;
-    font-size: 12px;
-    padding: 5px 10px;
-    border-radius: 8px;
+    color: #d1d5db;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
   }
   .pill-credit {
     background: #221216;
     border: 1px solid #4c1d24;
     color: #fda4af;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 7px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
   }
 
   /* Chat & Welcome Hero */
   .chat-area {
     flex: 1;
     overflow-y: auto;
-    padding: 24px 20px;
+    padding: 16px 14px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
   }
   .welcome-hero {
     margin: auto;
     text-align: center;
-    max-width: 480px;
+    max-width: 440px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 20px 10px;
+    gap: 10px;
+    padding: 16px 8px;
   }
   .welcome-emblem {
-    width: 74px;
-    height: 74px;
-    border-radius: 20px;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
     background: radial-gradient(circle at 35% 25%, rgba(239, 68, 68, .28), rgba(12, 13, 19, .95) 75%);
     border: 1px solid rgba(239, 68, 68, .35);
     display: grid;
     place-items: center;
-    box-shadow: 0 14px 36px rgba(239, 68, 68, .22);
+    box-shadow: 0 12px 30px rgba(239, 68, 68, .22);
   }
-  .welcome-emblem svg {
-    width: 44px;
-    height: 44px;
-    fill: #ef4444;
-    filter: drop-shadow(0 0 10px rgba(239, 68, 68, .4));
-  }
-  .welcome-title { font-size: 22px; font-weight: 700; color: #f9fafb; }
-  .welcome-sub { font-size: 13px; color: #9ca3af; line-height: 1.5; }
+  .welcome-emblem svg { width: 38px; height: 38px; fill: #ef4444; }
+  .welcome-title { font-size: 19px; font-weight: 700; color: #f9fafb; }
+  .welcome-sub { font-size: 12.5px; color: #9ca3af; line-height: 1.45; }
 
-  .msg { max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; }
   .msg-user { align-items: flex-end; }
   .bubble {
-    padding: 11px 14px;
+    padding: 10px 13px;
     border-radius: 12px;
-    line-height: 1.55;
-    font-size: 14px;
+    line-height: 1.5;
+    font-size: 13.5px;
     white-space: pre-wrap;
     word-break: break-word;
   }
-  .msg-user .bubble { background: #991b1b; color: #fff; max-width: 75%; }
+  .msg-user .bubble { background: #991b1b; color: #fff; max-width: 82%; }
   .msg-ai .bubble { background: #141822; border: 1px solid #222838; color: #e5e7eb; max-width: 100%; }
-  .msg-meta { display: flex; gap: 8px; font-size: 11px; color: #9ca3af; }
+  .msg-meta { display: flex; gap: 8px; font-size: 11px; color: #9ca3af; padding: 0 2px; }
   .msg-meta button { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 11px; }
   .msg-meta button:hover { color: #fff; }
 
-  /* Composer */
+  /* Compact Composer */
   .composer-wrap {
     border-top: 1px solid #181c26;
     background: #0c0e13;
-    padding: 12px 16px 10px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
   }
   .composer {
     max-width: 820px;
     margin: 0 auto;
     background: #131722;
     border: 1px solid #242b3d;
-    border-radius: 14px;
-    padding: 10px 12px;
+    border-radius: 13px;
+    padding: 8px 10px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
-  .preview-bar { display: none; align-items: center; gap: 10px; }
+  .preview-bar { display: none; align-items: center; gap: 8px; }
   .preview-bar.show { display: flex; }
-  .preview-bar img { height: 54px; border-radius: 6px; border: 1px solid #374151; }
+  .preview-bar img { height: 44px; border-radius: 6px; border: 1px solid #374151; }
   textarea#msgInput {
     width: 100%;
     background: transparent;
     border: none;
     color: #f3f4f6;
     resize: none;
-    min-height: 40px;
-    max-height: 160px;
-    font-size: 14px;
+    min-height: 34px;
+    max-height: 130px;
+    font-size: 13.5px;
+    line-height: 1.4;
     outline: none;
   }
-  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .tool-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .tool-btn {
-    background: #1b202e;
-    color: #e5e7eb;
-    border: 1px solid #2b3246;
-    border-radius: 7px;
-    padding: 5px 10px;
-    font-size: 12px;
-    cursor: pointer;
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
-  .tool-btn.active { border-color: #ef4444; color: #fca5a5; }
+  .tool-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tool-left::-webkit-scrollbar { display: none; }
+
+  /* Compact action buttons */
+  .tool-btn {
+    background: #1a1f2d;
+    color: #dce2ee;
+    border: 1px solid #2a3144;
+    border-radius: 7px;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex: none;
+  }
+  .tool-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tool-btn.active { border-color: #ef4444; color: #fca5a5; background: #261418; }
+
   .stop-btn {
     background: #3a141b;
     color: #fda4af;
     border: 1px solid #ef4444;
     border-radius: 7px;
-    padding: 5px 11px;
-    font-size: 12px;
-    font-weight: 600;
+    height: 28px;
+    padding: 0 9px;
+    font-size: 11.5px;
+    font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
+    flex: none;
   }
   .stop-btn:hover { background: #ef4444; color: #fff; }
+
   .send-btn {
     background: #252b3b;
     color: #fff;
     border: none;
-    border-radius: 9px;
-    width: 34px;
-    height: 34px;
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
     display: grid;
     place-items: center;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
+    flex: none;
   }
   .send-btn:not(:disabled) { background: #ef4444; }
-  .send-btn.is-running {
-    background: #ef4444;
-    color: #fff;
-    opacity: 1;
-    cursor: pointer;
-  }
+  .send-btn.is-running { background: #ef4444; color: #fff; opacity: 1; cursor: pointer; font-size: 11px; }
   .send-btn:disabled:not(.is-running) { opacity: 0.45; cursor: not-allowed; }
+
   .params-panel {
     display: none;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
     padding-top: 6px;
     border-top: 1px solid #222838;
-    font-size: 12px;
+    font-size: 11.5px;
     color: #cbd5e1;
   }
   .params-panel.show { display: flex; }
   .params-panel input {
-    width: 76px;
+    width: 68px;
     background: #0d1017;
     color: #fff;
     border: 1px solid #2b3246;
     border-radius: 5px;
-    padding: 3px 6px;
+    padding: 2px 6px;
     margin-left: 4px;
+    font-size: 11.5px;
   }
   .composer-note {
     max-width: 820px;
-    margin: 7px auto 0;
+    margin: 5px auto 0;
     text-align: center;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #6b7280;
   }
 
   /* Shared .ux base */
   .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
   .ux { color: var(--ux-ink); -webkit-tap-highlight-color: transparent; }
-  .ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+  .ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
   .ux [hidden] { display: none !important; }
 
-  /* #084 Voice-reactive dot loader */
+  /* Compact #084 Voice-reactive dot loader */
   .u084 {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--ux-surface-2);
-    box-shadow: 0 0 0 1px var(--ux-line), 0 8px 18px -12px var(--ux-shadow-strong);
+    gap: 5px;
+    height: 28px;
+    padding: 0 6px 0 8px;
+    border-radius: 7px;
+    background: #1a1f2d;
+    border: 1px solid #2a3144;
+    flex: none;
   }
-  .u084-lab {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .04em;
-    color: var(--ux-ink-3);
-    min-width: 48px;
-    transition: color .25s;
-  }
-  .u084[data-s="listen"] .u084-lab { color: var(--ux-danger); }
-  .u084-dots { display: flex; align-items: center; justify-content: center; gap: 4px; height: 22px; }
+  .u084-lab { display: none; }
+  .u084-dots { display: flex; align-items: center; justify-content: center; gap: 2.5px; height: 16px; }
   .u084-dots i {
     display: block;
-    width: 5px;
-    height: calc(5px + var(--h, 0) * 15px);
+    width: 3px;
+    height: calc(3px + var(--h, 0) * 10px);
     border-radius: 999px;
     background: linear-gradient(180deg, var(--c1), var(--c2));
     transition: height .12s linear;
@@ -418,84 +454,61 @@
   }
   @keyframes u084-breath { 50% { transform: scale(1.15); opacity: .75; } }
   .u084[data-s="think"] .u084-dots i {
-    height: 6px;
+    height: 4px;
     animation: u084-wave 1s cubic-bezier(.45, 0, .55, 1) infinite;
     animation-delay: calc(var(--i) * .1s);
   }
-  @keyframes u084-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+  @keyframes u084-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } }
   .u084-say {
-    max-width: 150px;
+    max-width: 84px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 600;
     color: var(--ux-ink-2);
   }
-  .u084-say.dim { color: var(--ux-ink-3); }
-  .u084-say .c {
-    display: inline-block;
-    width: 2px;
-    height: 1em;
-    margin-left: 2px;
-    vertical-align: -2px;
-    background: var(--ux-accent);
-    animation: u084-caret 1s steps(1) infinite;
-  }
-  @keyframes u084-caret { 50% { opacity: 0; } }
+  .u084-say.dim { display: none; }
+  .u084-say .c { display: inline-block; width: 1.5px; height: .9em; margin-left: 1px; background: var(--ux-accent); }
   .u084-mic {
     position: relative;
-    width: 28px;
-    height: 28px;
+    width: 20px;
+    height: 20px;
     border: 0;
     padding: 0;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: var(--ux-ink);
-    color: var(--ux-page);
+    background: #f3f4f6;
+    color: #090a0f;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     cursor: pointer;
-    transition: transform .35s var(--ux-spring), background-color .3s;
   }
-  .u084-mic svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  .u084-mic::before {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 2px solid var(--ux-danger);
-    opacity: 0;
-    transform: scale(calc(1 + var(--lv, 0) * .35));
-    transition: opacity .2s;
-  }
-  .u084[data-s="listen"] .u084-mic { background: var(--ux-danger); color: #fff; transform: scale(1.08); }
-  .u084[data-s="listen"] .u084-mic::before { opacity: .5; }
-  .u084-mic:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 4px; }
+  .u084-mic svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; }
+  .u084[data-s="listen"] { border-color: var(--ux-danger); }
+  .u084[data-s="listen"] .u084-mic { background: var(--ux-danger); color: #fff; }
+  .u084[data-s="listen"] .u084-say { display: inline-block; color: var(--ux-danger); }
 
-  /* #429 Search autocomplete */
-  .u429 { position: relative; width: 230px; height: 34px; }
+  /* Compact #429 Search autocomplete */
+  .u429 { position: relative; width: 148px; height: 28px; flex: none; }
   .u429-w { position: relative; width: 100%; }
   .u429-f {
     position: relative;
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 0 7px 0 11px;
-    border-radius: 10px;
-    background: var(--ux-surface-2);
-    box-shadow: 0 0 0 1px var(--ux-line-2), 0 8px 20px -14px var(--ux-shadow-strong);
+    gap: 5px;
+    height: 28px;
+    padding: 0 6px 0 8px;
+    border-radius: 7px;
+    background: #141822;
+    border: 1px solid #262c3d;
     cursor: text;
-    transition: box-shadow .2s var(--ux-ease);
   }
-  .u429-f:focus-within, .u429.is-open .u429-f {
-    box-shadow: 0 0 0 1.5px var(--ux-accent), 0 0 0 4px var(--ux-accent-soft), 0 10px 24px -14px var(--ux-shadow-strong);
-  }
-  .u429-f > svg { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--ux-ink-3); stroke-width: 2; stroke-linecap: round; }
+  .u429-f:focus-within, .u429.is-open .u429-f { border-color: var(--ux-accent); }
+  .u429-f > svg { flex: none; width: 12px; height: 12px; fill: none; stroke: var(--ux-ink-3); stroke-width: 2; stroke-linecap: round; }
   .u429-in {
     flex: 1;
     min-width: 0;
@@ -504,216 +517,107 @@
     border: 0;
     background: none;
     outline: none;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 11.5px;
     color: var(--ux-ink);
   }
   .u429-in::placeholder { color: var(--ux-ink-3); opacity: 1; }
-  .u429 .u429-in:focus-visible { outline: none; }
-  .u429-kb {
-    flex: none;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 6px;
-    display: grid;
-    place-items: center;
-    background: var(--ux-surface-3);
-    box-shadow: inset 0 0 0 1px var(--ux-line);
-    font: inherit;
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--ux-ink-3);
-  }
+  .u429-kb { display: none; }
   .u429-dd {
     position: absolute;
     left: 0;
-    right: 0;
-    top: calc(100% + 6px);
-    z-index: 40;
-    padding: 6px;
-    border-radius: 12px;
+    min-width: 230px;
+    top: calc(100% + 5px);
+    z-index: 50;
+    padding: 5px;
+    border-radius: 10px;
     background: var(--ux-surface-2);
-    box-shadow: 0 0 0 1px var(--ux-line-2), 0 22px 44px -18px var(--ux-shadow-strong);
-    transform-origin: 50% 0;
+    border: 1px solid var(--ux-line-2);
+    box-shadow: 0 18px 36px -14px var(--ux-shadow-strong);
     opacity: 0;
-    transform: translateY(-8px) scale(.96);
+    transform: translateY(-6px) scale(.97);
     visibility: hidden;
-    transition: opacity .16s var(--ux-ease), transform .2s var(--ux-ease), visibility 0s linear .2s;
+    transition: opacity .15s var(--ux-ease), transform .18s var(--ux-ease), visibility 0s linear .18s;
   }
   .u429.is-open .u429-dd {
     opacity: 1;
     transform: none;
     visibility: visible;
-    transition: opacity .18s var(--ux-ease), transform .5s cubic-bezier(.3, 1.4, .5, 1), visibility 0s;
+    transition: opacity .16s var(--ux-ease), transform .22s var(--ux-ease), visibility 0s;
   }
-  .u429-pill {
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    top: 6px;
-    height: 36px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, .07);
-    transform: translateY(var(--py, 0px));
-    opacity: var(--po, 0);
-    transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), opacity .15s;
-  }
+  .u429-pill { display: none; }
   .u429-lb { position: relative; }
   .u429-o {
-    position: relative;
     display: flex;
     align-items: center;
-    gap: 9px;
-    height: 36px;
-    padding: 0 8px;
-    border-radius: 9px;
+    gap: 7px;
+    min-height: 32px;
+    padding: 4px 7px;
+    border-radius: 7px;
     cursor: pointer;
     color: var(--ux-ink-2);
   }
-  .u429.is-open .u429-o {
-    animation: u429-row .45s cubic-bezier(.3, 1.4, .5, 1) both;
-    animation-delay: calc(var(--i) * 35ms);
-  }
-  @keyframes u429-row { from { opacity: 0; transform: translateY(-6px); } }
-  .u429-o[aria-selected="true"] { color: var(--ux-ink); }
+  .u429-o[aria-selected="true"], .u429-o:hover { background: rgba(255, 255, 255, .07); color: var(--ux-ink); }
   .u429-ic {
     flex: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
     display: grid;
     place-items: center;
     background: var(--ux-surface-3);
     color: var(--ux-ink-2);
   }
-  .u429-ic svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .u429-t { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .u429-t mark { background: none; color: var(--ux-ink); font-weight: 700; }
-  .u429-m { flex: none; font-size: 11px; color: var(--ux-ink-3); }
-  .u429-en {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    display: grid;
-    place-items: center;
-    box-shadow: inset 0 0 0 1px var(--ux-line-2);
-    font-size: 10.5px;
-    color: var(--ux-ink-3);
-    opacity: 0;
-    transform: scale(.6);
-    transition: opacity .15s, transform .35s cubic-bezier(.34, 1.7, .5, 1);
-  }
-  .u429-o[aria-selected="true"] .u429-en { opacity: 1; transform: none; }
-  .u429-no { padding: 10px; font-size: 12px; color: var(--ux-ink-3); }
+  .u429-ic svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .u429-t { flex: 1; min-width: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u429-t mark { background: none; color: #fff; font-weight: 700; }
+  .u429-m { flex: none; font-size: 10.5px; color: var(--ux-ink-3); }
+  .u429-en { font-size: 10px; color: var(--ux-ink-3); }
+  .u429-no { padding: 8px; font-size: 11.5px; color: var(--ux-ink-3); }
   .u429-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* #432 File upload */
-  .u432 { position: relative; width: 100%; margin-bottom: 4px; display: none; }
+  .u432 { position: relative; width: 100%; display: none; }
   .u432.is-visible, .u432.is-drag, .u432.is-up { display: block; }
   .u432-dz {
     position: relative;
     width: 100%;
-    min-height: 92px;
-    border-radius: 12px;
-    padding: 10px 14px;
+    min-height: 76px;
+    border-radius: 10px;
+    padding: 8px 12px;
     display: grid;
     place-items: center;
     background: rgba(255, 255, 255, .025);
-    cursor: pointer;
-    transform: scale(var(--k, 1));
-    transition: background-color .25s var(--ux-ease), transform .5s cubic-bezier(.3, 1.5, .5, 1);
-  }
-  .u432-dz::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
     border: 1.5px dashed var(--ux-line-2);
-    transition: border-color .25s var(--ux-ease);
-  }
-  .u432-dz:hover::before { border-color: rgba(255, 255, 255, .3); }
-  .u432.is-drag .u432-dz { --k: 1.015; background: var(--ux-accent-soft); }
-  .u432.is-drag .u432-dz::before { border-style: solid; border-color: var(--ux-accent); }
-  .u432 .u432-dz:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
-  .u432-idle, .u432-up { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .u432-idle { transition: opacity .25s var(--ux-ease), transform .45s cubic-bezier(.3, 1.5, .5, 1); }
-  .u432.is-up .u432-idle { opacity: 0; transform: scale(.85); pointer-events: none; }
-  .u432-ar {
-    width: 34px;
-    height: 34px;
-    margin-bottom: 6px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    background: var(--ux-surface-2);
-    box-shadow: 0 0 0 1px var(--ux-line), 0 8px 18px -12px var(--ux-shadow-strong);
-    color: var(--ux-ink-2);
-    animation: u432-bob 2.6s ease-in-out infinite;
-    transition: color .2s, transform .4s cubic-bezier(.3, 1.6, .5, 1);
-  }
-  .u432-ar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  @keyframes u432-bob { 50% { transform: translateY(-3px); } }
-  .u432.is-drag .u432-ar { color: var(--ux-accent); animation: none; transform: translateY(-4px) scale(1.06); }
-  .u432-idle b { font-size: 12.5px; font-weight: 650; letter-spacing: -.015em; }
-  .u432-idle b + b { display: none; color: var(--ux-accent); }
-  .u432.is-drag .u432-idle b:first-of-type { display: none; }
-  .u432.is-drag .u432-idle b + b { display: block; }
-  .u432-idle small { margin-top: 2px; font-size: 11px; color: var(--ux-ink-3); }
-  .u432-br {
-    padding: 0;
-    border: 0;
-    background: none;
-    font-weight: 650;
-    color: var(--ux-accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
     cursor: pointer;
   }
+  .u432-idle, .u432-up { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .u432.is-up .u432-idle { opacity: 0; pointer-events: none; }
+  .u432-ar { width: 28px; height: 28px; margin-bottom: 4px; border-radius: 8px; display: grid; place-items: center; background: var(--ux-surface-2); color: var(--ux-ink-2); }
+  .u432-ar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .u432-idle b { font-size: 12px; font-weight: 600; }
+  .u432-idle b + b { display: none; color: var(--ux-accent); }
+  .u432-idle small { margin-top: 2px; font-size: 10.5px; color: var(--ux-ink-3); }
+  .u432-br { padding: 0; border: 0; background: none; font-weight: 650; color: var(--ux-accent); text-decoration: underline; cursor: pointer; }
   .u432-up { opacity: 0; pointer-events: none; }
   .u432.is-up .u432-up { opacity: 1; }
-  .u432.is-out .u432-up { opacity: 0; transform: translateY(10px) scale(.94); transition: opacity .3s var(--ux-ease), transform .35s var(--ux-ease); }
-  .u432-st { position: relative; width: 72px; height: 72px; display: grid; place-items: center; }
-  .u432-ring { position: absolute; inset: 0; width: 72px; height: 72px; transform: rotate(-90deg); }
+  .u432-st { position: relative; width: 56px; height: 56px; display: grid; place-items: center; }
+  .u432-ring { position: absolute; inset: 0; width: 56px; height: 56px; transform: rotate(-90deg); }
   .u432-ring circle { fill: none; stroke-width: 3.5; stroke-linecap: round; }
   .u432-ring .tk { stroke: var(--ux-line); }
-  .u432-ring .pg { stroke: var(--ux-accent); stroke-dasharray: 289; stroke-dashoffset: 289; transition: stroke .3s var(--ux-ease); }
+  .u432-ring .pg { stroke: var(--ux-accent); stroke-dasharray: 289; stroke-dashoffset: 289; }
   .u432.is-done .u432-ring .pg { stroke: var(--ux-mint); }
-  .u432-doc { width: 32px; height: 40px; overflow: visible; }
-  .u432.is-up .u432-doc { animation: u432-drop .75s cubic-bezier(.3, 1.2, .5, 1) both; }
-  @keyframes u432-drop {
-    0% { transform: translateY(-90px) rotate(-14deg); opacity: 0; }
-    45% { transform: translateY(3px) rotate(2deg) scale(1.06, .9); opacity: 1; }
-    65% { transform: translateY(-2px) scale(.98, 1.03); }
-    100% { transform: none; }
-  }
+  .u432-doc { width: 26px; height: 32px; overflow: visible; }
   .u432-doc .pp { fill: var(--ux-surface-3); stroke: var(--ux-line-2); stroke-width: 1.4; }
   .u432-doc .fd { fill: var(--ux-line-2); }
   .u432-doc .ln { fill: var(--ux-line-2); }
   .u432-doc .tg { fill: var(--c, #E5484D); }
-  .u432-doc text { font: 800 8.5px/1 system-ui, sans-serif; fill: #fff; letter-spacing: .02em; }
-  .u432-ok {
-    position: absolute;
-    right: 6px;
-    bottom: 4px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--ux-mint);
-    color: var(--ux-surface);
-    box-shadow: 0 0 0 2px var(--ux-surface-2);
-    opacity: 0;
-    transform: scale(.2);
-  }
-  .u432-ok svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .u432.is-done .u432-ok { opacity: 1; transform: none; transition: opacity .15s, transform .55s cubic-bezier(.3, 1.9, .5, 1); }
-  .u432-nm { margin-top: 6px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .u432-nm small { font-weight: 500; color: var(--ux-ink-3); }
-  .u432.is-err .u432-nm small { color: var(--ux-danger); }
-  .u432-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-  .u432-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .u432-doc text { font: 800 8.5px/1 system-ui, sans-serif; fill: #fff; }
+  .u432-ok { position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--ux-mint); color: var(--ux-surface); opacity: 0; }
+  .u432-ok svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 3; }
+  .u432.is-done .u432-ok { opacity: 1; }
+  .u432-nm { margin-top: 4px; font-size: 11px; font-weight: 600; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u432-nm small { color: var(--ux-ink-3); }
+  .u432-file, .u432-live { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
   /* #436 Delete confirmation */
   .u436 {
@@ -730,59 +634,34 @@
   }
   .u436.is-open { opacity: 1; visibility: visible; transition: opacity .22s var(--ux-ease), visibility 0s; }
   .u436-card {
-    width: 340px;
+    width: 320px;
     max-width: 100%;
-    padding: 24px 22px 20px;
-    border-radius: 22px;
+    padding: 20px 18px 16px;
+    border-radius: 18px;
     background: var(--ux-surface-2);
-    box-shadow: 0 0 0 1px var(--ux-line-2), 0 28px 60px -24px var(--ux-shadow-strong);
+    border: 1px solid var(--ux-line-2);
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    transform: translateY(10px) scale(.97);
-    transition: transform .28s var(--ux-spring);
   }
-  .u436.is-open .u436-card { transform: none; }
-  .u436-st { position: relative; width: 84px; height: 84px; display: grid; place-items: center; margin-bottom: 10px; }
-  .u436-bin { width: 52px; height: 60px; overflow: visible; }
+  .u436-st { position: relative; width: 70px; height: 70px; display: grid; place-items: center; margin-bottom: 8px; }
+  .u436-bin { width: 44px; height: 52px; overflow: visible; }
   .u436-lid { transform-origin: 42px 14px; transition: transform .35s var(--ux-spring); }
   .u436.is-del .u436-lid { transform: rotate(-38deg) translateY(-4px); }
-  .u436-sheet {
-    position: absolute;
-    width: 24px;
-    height: 30px;
-    border-radius: 4px;
-    background: var(--ux-ink);
-    opacity: 0;
-    transform: translateY(-28px) scale(.9);
-  }
+  .u436-sheet { position: absolute; width: 20px; height: 24px; border-radius: 4px; background: var(--ux-ink); opacity: 0; }
   .u436.is-del .u436-sheet { animation: u436-drop .55s var(--ux-ease) forwards; }
   @keyframes u436-drop {
-    0% { opacity: 0; transform: translateY(-34px) rotate(-10deg); }
+    0% { opacity: 0; transform: translateY(-28px) rotate(-10deg); }
     45% { opacity: 1; transform: translateY(2px) rotate(4deg); }
-    100% { opacity: 0; transform: translateY(14px) scale(.7); }
+    100% { opacity: 0; transform: translateY(12px) scale(.7); }
   }
-  .u436-title { font-size: 16px; font-weight: 700; color: var(--ux-ink); }
-  .u436-desc { margin-top: 6px; font-size: 12.5px; color: var(--ux-ink-2); line-height: 1.45; }
-  .u436-kb { margin-top: 8px; font-size: 11px; color: var(--ux-ink-3); }
-  .u436-acts { display: flex; gap: 10px; width: 100%; margin-top: 18px; }
-  .u436-btn {
-    flex: 1;
-    height: 36px;
-    border-radius: 10px;
-    border: 1px solid var(--ux-line-2);
-    background: var(--ux-surface-3);
-    color: var(--ux-ink);
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .u436-btn.is-del {
-    border-color: transparent;
-    background: var(--ux-danger);
-    color: #0b0c12;
-  }
+  .u436-title { font-size: 15px; font-weight: 700; color: var(--ux-ink); }
+  .u436-desc { margin-top: 5px; font-size: 12px; color: var(--ux-ink-2); line-height: 1.4; }
+  .u436-kb { margin-top: 6px; font-size: 10.5px; color: var(--ux-ink-3); }
+  .u436-acts { display: flex; gap: 8px; width: 100%; margin-top: 14px; }
+  .u436-btn { flex: 1; height: 34px; border-radius: 9px; border: 1px solid var(--ux-line-2); background: var(--ux-surface-3); color: var(--ux-ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .u436-btn.is-del { border-color: transparent; background: var(--ux-danger); color: #0b0c12; }
   .u436-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* Full-screen Unified Auth Gate when logged out */
@@ -794,48 +673,38 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 18px;
+    padding: 16px;
   }
   .auth-gate.show { display: flex; }
   .auth-gate-card {
-    width: 370px;
+    width: 350px;
     max-width: 100%;
     background: #131620;
     border: 1px solid #283044;
-    border-radius: 16px;
-    padding: 22px 20px;
+    border-radius: 15px;
+    padding: 20px 18px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
   }
-  .auth-gate-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .auth-gate-head svg {
-    width: 26px;
-    height: 26px;
-    fill: #ef4444;
-  }
+  .auth-gate-head { display: flex; align-items: center; gap: 10px; }
+  .auth-gate-head svg { width: 24px; height: 24px; fill: #ef4444; }
   .auth-gate-card input {
     background: #0b0d13;
     border: 1px solid #272e40;
     color: #f3f4f6;
-    border-radius: 9px;
-    padding: 10px 12px;
-    font-size: 13.5px;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
     outline: none;
   }
-  .auth-gate-card input:focus {
-    border-color: #ef4444;
-  }
+  .auth-gate-card input:focus { border-color: #ef4444; }
   .auth-switch-link {
     background: none;
     border: none;
     color: #9ca3af;
-    font-size: 12px;
+    font-size: 11.5px;
     text-align: center;
     cursor: pointer;
     padding-top: 2px;
@@ -844,89 +713,97 @@
 
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0, 0, 0, .68);
-    display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: 12px;
   }
   .modal-backdrop.show { display: flex; }
   .modal {
     background: #141720; border: 1px solid #2a3042; border-radius: 12px;
-    padding: 18px; width: 360px; max-width: 100%; display: flex; flex-direction: column; gap: 10px;
+    padding: 16px; width: 350px; max-width: 100%; display: flex; flex-direction: column; gap: 9px;
   }
-  .modal-wide { width: 580px; }
+  .modal-wide { width: 560px; max-height: 88dvh; overflow-y: auto; }
   .modal input, .modal select {
     background: #0d0f15; border: 1px solid #2b3144; color: #fff;
-    border-radius: 7px; padding: 8px 10px; font-size: 13px;
+    border-radius: 7px; padding: 7px 9px; font-size: 12.5px;
   }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
   .admin-create-box {
     background: #0e1118;
     border: 1px solid #252c3f;
-    border-radius: 10px;
-    padding: 10px;
+    border-radius: 9px;
+    padding: 9px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
-  .admin-create-grid {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .admin-create-grid input {
-    flex: 1;
-    min-width: 150px;
-  }
-  .admin-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 270px;
-    overflow-y: auto;
-    padding-right: 2px;
-  }
+  .admin-create-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+  .admin-create-grid input { flex: 1; min-width: 130px; }
+  .admin-list { display: flex; flex-direction: column; gap: 7px; max-height: 250px; overflow-y: auto; }
   .admin-row {
     background: #0e1118;
     border: 1px solid #242a3b;
-    border-radius: 9px;
-    padding: 10px 12px;
+    border-radius: 8px;
+    padding: 8px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
-  .admin-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-  .admin-email { font-size: 13px; font-weight: 600; color: #f3f4f6; word-break: break-all; }
-  .admin-sub { font-size: 11.5px; color: #9ca3af; font-variant-numeric: tabular-nums; }
-  .admin-row-btns { display: flex; gap: 6px; flex: none; align-items: center; }
+  .admin-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .admin-email { font-size: 12.5px; font-weight: 600; color: #f3f4f6; word-break: break-all; }
+  .admin-sub { font-size: 11px; color: #9ca3af; font-variant-numeric: tabular-nums; }
+  .admin-row-btns { display: flex; gap: 5px; flex: none; align-items: center; }
   .eye-btn {
     background: #171b26;
     border: 1px solid #2c3347;
     color: #e5e7eb;
-    border-radius: 7px;
-    width: 30px;
-    height: 28px;
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
     display: grid;
     place-items: center;
     cursor: pointer;
   }
   .eye-btn:hover { border-color: #ef4444; color: #fca5a5; }
-  .eye-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .eye-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .btn-danger-sm {
     background: #2b1318;
     border: 1px solid #692330;
     color: #fda4af;
-    border-radius: 7px;
-    padding: 5px 9px;
-    font-size: 12px;
+    border-radius: 6px;
+    padding: 4px 8px;
+    height: 26px;
+    font-size: 11px;
     cursor: pointer;
   }
   .btn-danger-sm:hover:not(:disabled) { background: #dc2626; color: #fff; border-color: #dc2626; }
   .btn-danger-sm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Mobile layout */
+  @media (max-width: 768px) {
+    .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      transform: translateX(-100%);
+      transition: transform .22s var(--ux-ease);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .menu-btn { display: grid; }
+    .pill-tag { display: none; }
+    .model-select { max-width: 132px; }
+    .ver-select { max-width: 112px; }
+    .u429 { width: 112px; }
+    .composer-note { display: none; }
+  }
 </style>
 </head>
 <body>
-  <aside class="sidebar">
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <aside id="sidebar" class="sidebar">
     <div class="brand-row">
       <div class="brand">
         <span class="brand-logo" aria-hidden="true">
@@ -938,7 +815,7 @@
       </div>
     </div>
     <button id="newChatBtn" class="btn-new" type="button">+ Cuộc trò chuyện mới</button>
-    <a class="api-dev-link" href="#api-developer" onclick="event.preventDefault(); document.getElementById('paramsPanel').classList.add('show'); document.getElementById('msgInput').focus();">&gt;_ API Developer</a>
+    <a class="api-dev-link" href="#api-developer" onclick="event.preventDefault(); closeMobileDrawer(); document.getElementById('paramsPanel').classList.add('show'); document.getElementById('msgInput').focus();">&gt;_ API Developer</a>
     <div class="side-section-label">LỊCH SỬ TRÒ CHUYỆN</div>
     <div class="side-actions">
       <button id="exportBtn" class="btn-sm" type="button">Xuất JSON</button>
@@ -950,18 +827,19 @@
         <span id="userLabel">Chưa đăng nhập</span>
         <span id="adminBadge" class="badge-admin" style="display:none">ADMIN</span>
       </div>
-      <button id="logoutBtn" class="btn-sm" type="button" style="flex:0">Thoát</button>
+      <button id="logoutBtn" class="btn-sm" type="button">Thoát</button>
     </div>
   </aside>
 
   <div class="main">
     <header class="topbar">
       <div class="top-left">
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="Menu">☰</button>
         <select id="modelSelect" class="model-select">
-          <option value="openrouter/free">WormGPT Cyber V1.0 (Auto Free)</option>
-          <option value="nvidia/nemotron-3-ultra-550b-a55b:free">WormGPT RedTeam Ultra 550B</option>
-          <option value="nvidia/nemotron-3.5-lightning:free">WormGPT SecCode Lightning</option>
-          <option value="nvidia/nemotron-3.5-super-vl:free">WormGPT Vision / Recon VL</option>
+          <option value="openrouter/free">Cyber V1.0 (Free)</option>
+          <option value="nvidia/nemotron-3-ultra-550b-a55b:free">RedTeam Ultra 550B</option>
+          <option value="nvidia/nemotron-3.5-lightning:free">SecCode Lightning</option>
+          <option value="nvidia/nemotron-3.5-super-vl:free">Vision / Recon VL</option>
         </select>
 
         <!-- #429 Search autocomplete -->
@@ -969,27 +847,12 @@
           <div class="u429-w">
             <label class="u429-f">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-              <input class="u429-in" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Search" placeholder="Tìm lịch sử, model..." autocomplete="off" spellcheck="false">
+              <input class="u429-in" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Search" placeholder="Tìm..." autocomplete="off" spellcheck="false">
               <kbd class="u429-kb" aria-hidden="true"></kbd>
             </label>
             <div class="u429-dd"><i class="u429-pill" aria-hidden="true"></i><div class="u429-lb" role="listbox"></div></div>
           </div>
           <p class="u429-live" role="status"></p>
-        </div>
-
-        <!-- #084 Voice-reactive dot loader -->
-        <div class="ux u084" data-s="idle" aria-label="Voice dot loader">
-          <span class="u084-lab" aria-live="polite">Idle</span>
-          <div class="u084-dots" aria-hidden="true">
-            <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i>
-          </div>
-          <p class="u084-say dim" aria-live="polite">Hold mic</p>
-          <button class="u084-mic" type="button" aria-label="Hold to talk">
-            <svg viewBox="0 0 28 28" aria-hidden="true">
-              <rect x="10" y="4" width="8" height="13" rx="4"/>
-              <path d="M6.5 13.5a7.5 7.5 0 0 0 15 0M14 21v3"/>
-            </svg>
-          </button>
         </div>
       </div>
 
@@ -997,11 +860,11 @@
         <span class="pill-tag">CyberSec Core</span>
         <span class="pill-credit">FREE</span>
         <select id="versionSelect" class="ver-select" title="Chọn phiên bản dùng">
-          <option value="1.4.0">Bản 1.4.0 · Stable</option>
-          <option value="1.3.0">Bản 1.3.0 · CyberSec</option>
-          <option value="1.2.0">Bản 1.2.0 · Lab</option>
+          <option value="1.4.0">v1.4.0 · Stable</option>
+          <option value="1.3.0">v1.3.0 · CyberSec</option>
+          <option value="1.2.0">v1.2.0 · Lab</option>
         </select>
-        <button id="openAdminPanelBtn" class="btn-sm btn-admin-panel" type="button" style="display:none">Quản lý TK</button>
+        <button id="openAdminPanelBtn" class="btn-sm btn-admin-panel" type="button" style="display:none">TK</button>
         <button id="checkUpdateBtn" class="btn-sm" type="button">Cập nhật</button>
       </div>
     </header>
@@ -1015,8 +878,8 @@
           <div class="u432-dz" tabindex="0" role="button" aria-label="Upload a file">
             <div class="u432-idle">
               <span class="u432-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9.5 12 4.5l5 5"/><path d="M5 15v2.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
-              <b>Kéo thả ảnh vào đây</b><b aria-hidden="true">Thả để tải ảnh lên</b>
-              <small>hoặc <button type="button" class="u432-br" tabindex="-1">chọn tệp</button> · tối đa 10 MB</small>
+              <b>Kéo thả hoặc chọn ảnh</b><b aria-hidden="true">Thả để tải ảnh lên</b>
+              <small><button type="button" class="u432-br" tabindex="-1">chọn tệp</button> · tối đa 10 MB</small>
             </div>
             <div class="u432-up" aria-hidden="true">
               <div class="u432-st">
@@ -1033,26 +896,55 @@
 
         <div id="previewBar" class="preview-bar">
           <img id="previewImg" alt="Ảnh xem trước" />
-          <span id="previewName" style="font-size:12px;color:#cbd5e1"></span>
-          <button id="removeImgBtn" class="btn-sm" type="button" style="flex:0">Xóa ảnh</button>
+          <span id="previewName" style="font-size:11.5px;color:#cbd5e1;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          <button id="removeImgBtn" class="btn-sm" type="button">Xóa</button>
         </div>
-        <textarea id="msgInput" placeholder="Nhập yêu cầu an ninh mạng, phân tích lỗ hổng hoặc viết công cụ..."></textarea>
+
+        <textarea id="msgInput" placeholder="Nhập yêu cầu bảo mật hoặc câu hỏi..."></textarea>
+
         <div id="paramsPanel" class="params-panel">
           <label>Temp: <input id="tempInput" type="number" step="0.1" min="0" max="2" value="0.7" /></label>
-          <label>Max tokens: <input id="tokensInput" type="number" step="100" min="100" max="8000" value="2500" /></label>
+          <label>Tokens: <input id="tokensInput" type="number" step="100" min="100" max="8000" value="2500" /></label>
         </div>
+
         <div class="toolbar">
           <div class="tool-left">
             <input id="fileInput" type="file" accept="image/*" hidden />
-            <button id="attachBtn" class="tool-btn" type="button">Đính kèm</button>
-            <button id="searchBtn" class="tool-btn" type="button">Agent: TẮT</button>
-            <button id="paramsBtn" class="tool-btn" type="button">Tham số</button>
+            <button id="attachBtn" class="tool-btn" type="button" title="Đính kèm ảnh">
+              <svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              <span>Ảnh</span>
+            </button>
+            <button id="searchBtn" class="tool-btn" type="button" title="Chế độ Agent">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              <span id="searchLabel">Agent</span>
+            </button>
+            <button id="paramsBtn" class="tool-btn" type="button" title="Tham số">
+              <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+              <span>Tham số</span>
+            </button>
+
+            <!-- Compact #084 Voice-reactive dot loader -->
+            <div class="ux u084" data-s="idle" aria-label="Voice dot loader">
+              <span class="u084-lab" aria-live="polite">Idle</span>
+              <div class="u084-dots" aria-hidden="true">
+                <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i>
+              </div>
+              <p class="u084-say dim" aria-live="polite"></p>
+              <button class="u084-mic" type="button" aria-label="Hold to talk" title="Giữ để nói">
+                <svg viewBox="0 0 28 28" aria-hidden="true">
+                  <rect x="10" y="4" width="8" height="13" rx="4"/>
+                  <path d="M6.5 13.5a7.5 7.5 0 0 0 15 0M14 21v3"/>
+                </svg>
+              </button>
+            </div>
+
             <button id="stopBtn" class="stop-btn" type="button" style="display:none">■ Dừng</button>
           </div>
+
           <button id="sendBtn" class="send-btn" type="button" disabled title="Gửi">↑</button>
         </div>
       </div>
-      <div class="composer-note">Nhấn Shift + Enter để xuống dòng mới. WormGPT chuyên sâu về an ninh mạng, phân tích kỹ thuật và phát triển công cụ bảo mật.</div>
+      <div class="composer-note">Shift + Enter xuống dòng · WormGPT CyberSec</div>
     </div>
   </div>
 
@@ -1064,16 +956,16 @@
           <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073z"/>
         </svg>
         <div>
-          <h2 id="gateTitle" style="font-size:17px;font-weight:700;">Đăng nhập</h2>
-          <div style="font-size:12px;color:#9ca3af;">Nhập Gmail và mật khẩu để truy cập WormGPT</div>
+          <h2 id="gateTitle" style="font-size:16px;font-weight:700;">Đăng nhập</h2>
+          <div style="font-size:11.5px;color:#9ca3af;">Nhập Gmail và mật khẩu</div>
         </div>
       </div>
 
       <input id="gateEmail" type="email" placeholder="Gmail" autocomplete="username" />
       <input id="gatePass" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
-      <div id="gateErr" style="color:#f87171;font-size:12px;min-height:16px;"></div>
+      <div id="gateErr" style="color:#f87171;font-size:11.5px;min-height:15px;"></div>
 
-      <button id="gateSubmitBtn" class="btn-new" type="button" style="justify-content:center;padding:10px 14px;">Tiếp tục</button>
+      <button id="gateSubmitBtn" class="btn-new" type="button" style="justify-content:center;padding:9px 12px;">Đăng nhập</button>
       <button id="gateToggleModeBtn" class="auth-switch-link" type="button">Chưa có tài khoản? <span>Tạo tài khoản mới</span></button>
     </div>
   </div>
@@ -1093,7 +985,7 @@
       </div>
       <h3 class="u436-title" id="u436Title">Xác nhận xóa</h3>
       <p class="u436-desc" id="u436Desc">Hành động này không thể hoàn tác.</p>
-      <div class="u436-kb">Nhấn phím Delete để xóa · Esc để hủy</div>
+      <div class="u436-kb">Nhấn Delete để xóa · Esc để hủy</div>
       <div class="u436-acts">
         <button type="button" class="u436-btn" id="u436Cancel">Hủy</button>
         <button type="button" class="u436-btn is-del" id="u436Confirm">Xóa</button>
@@ -1106,25 +998,25 @@
   <div id="adminModal" class="modal-backdrop">
     <div class="modal modal-wide">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <h3 style="font-size:15px">Quản trị tài khoản, Tên & Mật khẩu</h3>
-        <span style="font-size:11px;color:#fca5a5;background:#221216;border:1px solid #4c1d24;padding:2px 8px;border-radius:6px;">ADMIN MODE</span>
+        <h3 style="font-size:14.5px">Quản trị tài khoản, Tên & Mật khẩu</h3>
+        <span style="font-size:10.5px;color:#fca5a5;background:#221216;border:1px solid #4c1d24;padding:2px 7px;border-radius:6px;">ADMIN</span>
       </div>
 
       <div class="admin-create-box">
-        <div style="font-size:12px;font-weight:600;color:#e5e7eb;">Thêm tài khoản mới (Gmail + Tên + Mật khẩu)</div>
+        <div style="font-size:11.5px;font-weight:600;color:#e5e7eb;">Thêm tài khoản mới</div>
         <div class="admin-create-grid">
-          <input id="newAccEmailInput" type="email" placeholder="Gmail mới (vd: usermoi@gmail.com)" />
-          <input id="newAccNameInput" type="text" placeholder="Tên hiển thị (tùy chọn)" />
-          <input id="newAccPassInput" type="password" placeholder="Mật khẩu mới (tối thiểu 4 ký tự)" />
-          <button id="createAccBtn" class="btn-new" type="button" style="padding:7px 12px;flex:0;white-space:nowrap;">+ Thêm TK</button>
+          <input id="newAccEmailInput" type="email" placeholder="Gmail mới" />
+          <input id="newAccNameInput" type="text" placeholder="Tên hiển thị" />
+          <input id="newAccPassInput" type="password" placeholder="Mật khẩu (≥ 4 ký tự)" />
+          <button id="createAccBtn" class="btn-new" type="button" style="padding:6px 10px;flex:0;white-space:nowrap;">+ Thêm</button>
         </div>
-        <div id="createAccErr" style="font-size:11.5px;color:#f87171;min-height:14px;"></div>
+        <div id="createAccErr" style="font-size:11px;color:#f87171;min-height:13px;"></div>
       </div>
 
       <div id="adminAccountList" class="admin-list"></div>
-      <div id="adminStatusMsg" style="font-size:12px;color:#7EE8C0;min-height:16px;"></div>
+      <div id="adminStatusMsg" style="font-size:11.5px;color:#7EE8C0;min-height:15px;"></div>
       <div class="modal-actions">
-        <button id="adminCloseBtn" class="btn-sm" type="button" style="flex:0">Đóng</button>
+        <button id="adminCloseBtn" class="btn-sm" type="button">Đóng</button>
       </div>
     </div>
   </div>
@@ -1132,15 +1024,15 @@
   <!-- Admin Edit Account / Password Sub-Modal -->
   <div id="changePassModal" class="modal-backdrop" style="z-index:70;">
     <div class="modal">
-      <h3 style="font-size:15px">Sửa tên & Đổi mật khẩu</h3>
-      <div id="changePassTargetLabel" style="font-size:12px;color:#fca5a5;"></div>
-      <input id="editAccNameInput" type="text" placeholder="Tên hiển thị / Tên tài khoản" />
-      <input id="newPassInput" type="password" placeholder="Mật khẩu mới (ít nhất 4 ký tự)" />
+      <h3 style="font-size:14.5px">Sửa tên & Đổi mật khẩu</h3>
+      <div id="changePassTargetLabel" style="font-size:11.5px;color:#fca5a5;"></div>
+      <input id="editAccNameInput" type="text" placeholder="Tên hiển thị" />
+      <input id="newPassInput" type="password" placeholder="Mật khẩu mới (≥ 4 ký tự)" />
       <input id="confirmNewPassInput" type="password" placeholder="Nhập lại mật khẩu mới" />
-      <div id="changePassErr" style="color:#f87171;font-size:12px"></div>
+      <div id="changePassErr" style="color:#f87171;font-size:11.5px"></div>
       <div class="modal-actions">
-        <button id="changePassCancelBtn" class="btn-sm" type="button" style="flex:0">Hủy</button>
-        <button id="changePassSaveBtn" class="btn-new" type="button" style="padding:6px 12px">Lưu thay đổi</button>
+        <button id="changePassCancelBtn" class="btn-sm" type="button">Hủy</button>
+        <button id="changePassSaveBtn" class="btn-new" type="button" style="padding:6px 11px">Lưu</button>
       </div>
     </div>
   </div>
@@ -1178,6 +1070,8 @@
     let changePassTargetKey = "";
     const revealedAccounts = new Set();
 
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
     const chatArea = document.getElementById("chatArea");
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
@@ -1190,6 +1084,20 @@
     const previewName = document.getElementById("previewName");
     const u432Drop = document.getElementById("u432Drop");
     const authGate = document.getElementById("authGate");
+
+    function openMobileDrawer() {
+      sidebar.classList.add("open");
+      sidebarBackdrop.classList.add("show");
+    }
+    function closeMobileDrawer() {
+      sidebar.classList.remove("open");
+      sidebarBackdrop.classList.remove("show");
+    }
+    document.getElementById("menuBtn").onclick = () => {
+      if (sidebar.classList.contains("open")) closeMobileDrawer();
+      else openMobileDrawer();
+    };
+    sidebarBackdrop.onclick = closeMobileDrawer;
 
     versionSelect.value = selectedVersion;
     versionSelect.onchange = () => {
@@ -1332,7 +1240,7 @@
         sendBtn.classList.add("is-running");
         sendBtn.textContent = "■";
         sendBtn.title = "Dừng phản hồi";
-        stopBtn.style.display = "inline-block";
+        stopBtn.style.display = "inline-flex";
       } else {
         sendBtn.disabled = !hasContent;
         sendBtn.classList.remove("is-running");
@@ -1368,7 +1276,7 @@
         const acc = getAllAccountsMap()[normalizeAccountKey(currentUser)];
         userLabel.textContent = (acc && acc.name) ? `${acc.name} · ${currentUser}` : currentUser;
         adminBadge.style.display = isAdmin ? "inline-block" : "none";
-        adminPanelBtn.style.display = isAdmin ? "inline-block" : "none";
+        adminPanelBtn.style.display = isAdmin ? "inline-flex" : "none";
       } else {
         userLabel.textContent = "Chưa đăng nhập";
         adminBadge.style.display = "none";
@@ -1451,6 +1359,7 @@
           saveState();
           renderHistory();
           renderMessages();
+          closeMobileDrawer();
         };
         const del = document.createElement("button");
         del.className = "hist-del";
@@ -1460,7 +1369,7 @@
           e.stopPropagation();
           openDeleteConfirm({
             title: "Xóa cuộc trò chuyện",
-            desc: `Xóa "${s.title || "Cuộc trò chuyện"}"? Thao tác này không thể hoàn tác.`,
+            desc: `Xóa "${s.title || "Cuộc trò chuyện"}"?`,
             onConfirm: () => {
               sessions = sessions.filter((x) => x.id !== s.id);
               ensureSession();
@@ -1486,7 +1395,7 @@
           </svg>
         </div>
         <div class="welcome-title">WormGPT CyberSec Ready</div>
-        <div class="welcome-sub">Chuyên gia An ninh mạng, Phân tích kỹ thuật tấn công/phòng thủ & Phát triển công cụ bảo mật.</div>
+        <div class="welcome-sub">An ninh mạng, phân tích tấn công/phòng thủ & công cụ bảo mật.</div>
       `;
       return hero;
     }
@@ -1515,7 +1424,7 @@
         if (m.image) {
           const im = document.createElement("img");
           im.src = m.image;
-          im.style.maxWidth = "240px";
+          im.style.maxWidth = "220px";
           im.style.borderRadius = "8px";
           im.style.display = "block";
           im.style.marginBottom = cleanText ? "8px" : "0";
@@ -1534,7 +1443,7 @@
         if (imgMatch) {
           const genIm = document.createElement("img");
           genIm.src = imgMatch[1];
-          genIm.style.maxWidth = "340px";
+          genIm.style.maxWidth = "300px";
           genIm.style.borderRadius = "8px";
           genIm.style.display = "block";
           genIm.style.marginTop = "8px";
@@ -1673,11 +1582,8 @@
       }
     });
     sendBtn.addEventListener("click", () => {
-      if (isSending) {
-        stopGeneration();
-      } else if (!sendBtn.disabled) {
-        sendPrompt();
-      }
+      if (isSending) stopGeneration();
+      else if (!sendBtn.disabled) sendPrompt();
     });
 
     document.getElementById("newChatBtn").onclick = () => {
@@ -1688,6 +1594,7 @@
       saveState();
       renderHistory();
       renderMessages();
+      closeMobileDrawer();
     };
 
     let pendingDeleteAction = null;
@@ -1733,25 +1640,18 @@
 
     u436Cancel.addEventListener("click", closeDeleteConfirm);
     u436Confirm.addEventListener("click", triggerDeleteConfirm);
-    u436Dialog.addEventListener("click", (e) => {
-      if (e.target === u436Dialog) closeDeleteConfirm();
-    });
+    u436Dialog.addEventListener("click", (e) => { if (e.target === u436Dialog) closeDeleteConfirm(); });
     document.addEventListener("keydown", (e) => {
       if (!u436Dialog.classList.contains("is-open")) return;
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeDeleteConfirm();
-      } else if (e.key === "Delete") {
-        e.preventDefault();
-        triggerDeleteConfirm();
-      }
+      if (e.key === "Escape") { e.preventDefault(); closeDeleteConfirm(); }
+      else if (e.key === "Delete") { e.preventDefault(); triggerDeleteConfirm(); }
     });
 
     document.getElementById("clearAllBtn").onclick = () => {
       if (!currentUser) return syncUserUI();
       openDeleteConfirm({
         title: "Xóa toàn bộ lịch sử",
-        desc: "Xóa tất cả cuộc trò chuyện đã lưu của tài khoản hiện tại?",
+        desc: "Xóa tất cả cuộc trò chuyện đã lưu?",
         onConfirm: () => {
           sessions = [];
           ensureSession();
@@ -1776,17 +1676,13 @@
     const fileInput = document.getElementById("fileInput");
     document.getElementById("attachBtn").onclick = () => {
       u432Drop.classList.toggle("is-visible");
-      if (u432Drop.classList.contains("is-visible")) {
-        fileInput.click();
-      }
+      if (u432Drop.classList.contains("is-visible")) fileInput.click();
     };
 
     function handleFile(file) {
       if (!file || !file.type.startsWith("image/")) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        setAttachedImage(reader.result, file.name);
-      };
+      reader.onload = () => setAttachedImage(reader.result, file.name);
       reader.readAsDataURL(file);
     }
 
@@ -1820,17 +1716,9 @@
       var COL = { pdf: "#E5484D", png: "#8E4EC6", jpg: "#0090FF", jpeg: "#0090FF", webp: "#0090FF", doc: "#2B63D9", docx: "#2B63D9", zip: "#C27A12" };
       var busy = false, raf = 0, timers = [];
 
-      function later(fn, ms) {
-        timers.push(setTimeout(function () { if (root.isConnected) fn(); }, ms));
-      }
-      function size(b) {
-        return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + "KB" : (b / 1048576).toFixed(1) + "MB";
-      }
-      function esc(s) {
-        return String(s).replace(/[&<>"]/g, function (c) {
-          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-        });
-      }
+      function later(fn, ms) { timers.push(setTimeout(function () { if (root.isConnected) fn(); }, ms)); }
+      function size(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + "KB" : (b / 1048576).toFixed(1) + "MB"; }
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
       function upload(f) {
         if (busy || !f) return;
@@ -1844,10 +1732,8 @@
         ring.style.strokeDashoffset = 289;
         var tooBig = f.size > 10485760;
         nm.innerHTML = esc(f.name) + " <small>· 0%</small>";
-        if (!tooBig && f.type && f.type.startsWith("image/")) {
-          handleFile(f);
-        }
-        var t0 = performance.now() + (rm ? 0 : 450), dur = rm ? 300 : 1500;
+        if (!tooBig && f.type && f.type.startsWith("image/")) handleFile(f);
+        var t0 = performance.now() + (rm ? 0 : 400), dur = rm ? 250 : 1200;
         cancelAnimationFrame(raf);
         (function step(now) {
           if (!root.isConnected) return;
@@ -1871,8 +1757,8 @@
             later(function () {
               root.classList.remove("is-up", "is-done", "is-out", "is-err");
               busy = false;
-            }, 350);
-          }, rm ? 900 : 1700);
+            }, 300);
+          }, rm ? 700 : 1400);
         })(performance.now());
       }
 
@@ -1880,17 +1766,6 @@
       if (br) br.addEventListener("click", function (e) { e.stopPropagation(); if (!busy) file.click(); });
       dz.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !busy) { e.preventDefault(); file.click(); } });
       file.addEventListener("change", function () { upload(file.files[0]); file.value = ""; });
-
-      var depth = 0;
-      dz.addEventListener("dragenter", function (e) { e.preventDefault(); depth++; if (!busy) root.classList.add("is-drag"); });
-      dz.addEventListener("dragover", function (e) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; });
-      dz.addEventListener("dragleave", function () { depth = Math.max(0, depth - 1); if (!depth) root.classList.remove("is-drag"); });
-      dz.addEventListener("drop", function (e) {
-        e.preventDefault();
-        depth = 0;
-        root.classList.remove("is-drag");
-        if (e.dataTransfer && e.dataTransfer.files.length) upload(e.dataTransfer.files[0]);
-      });
     })();
 
     /* #429 Search autocomplete logic */
@@ -1898,12 +1773,10 @@
       var root = document.querySelector(".u429");
       if (!root) return;
       var q = function (s) { return root.querySelector(s); };
-      var input = q(".u429-in"), kbd = q(".u429-kb"), pill = q(".u429-pill"), lb = q(".u429-lb"), live = q(".u429-live");
-      var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+      var input = q(".u429-in"), lb = q(".u429-lb"), live = q(".u429-live");
       var uid = "u429" + Math.random().toString(36).slice(2, 7);
       lb.id = uid + "lb";
       input.setAttribute("aria-controls", lb.id);
-      kbd.textContent = mac ? "⌘K" : "Ctrl K";
       var T = { none: "Không có kết quả", count: "{n} gợi ý" };
       var P = {
         doc: '<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
@@ -1920,16 +1793,10 @@
       var list = [], act = -1;
 
       function getData() {
-        var histItems = sessions.map(function (s) {
-          return ["doc", s.title || "Cuộc trò chuyện", "Lịch sử"];
-        });
+        var histItems = sessions.map(function (s) { return ["doc", s.title || "Cuộc trò chuyện", "Lịch sử"]; });
         return histItems.concat(STATIC_ITEMS);
       }
-      function esc(s) {
-        return String(s).replace(/[&<>"]/g, function (c) {
-          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-        });
-      }
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
       function hl(s, t) {
         var i = s.toLowerCase().indexOf(t);
         return i < 0 ? esc(s) : esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + t.length)) + "</mark>" + esc(s.slice(i + t.length));
@@ -1937,46 +1804,28 @@
       function setOpen(v) {
         root.classList.toggle("is-open", v);
         input.setAttribute("aria-expanded", v ? "true" : "false");
-        if (!v) input.removeAttribute("aria-activedescendant");
       }
       function render() {
         var t = input.value.trim().toLowerCase();
         if (!t) { list = []; setOpen(false); return; }
-        var pool = getData();
-        list = pool.filter(function (d) {
+        list = getData().filter(function (d) {
           return d[1].toLowerCase().indexOf(t) >= 0 || d[2].toLowerCase().indexOf(t) >= 0;
-        }).sort(function (a, b) {
-          return (a[1].toLowerCase().indexOf(t) === 0 ? 0 : 1) - (b[1].toLowerCase().indexOf(t) === 0 ? 0 : 1);
         }).slice(0, 4);
 
         lb.innerHTML = list.length ? list.map(function (d, i) {
           var ic = '<span class="u429-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + P[d[0]] + "</svg></span>";
-          return '<div class="u429-o" role="option" id="' + uid + i + '" aria-selected="false" style="--i:' + i + '">' + ic + '<span class="u429-t">' + hl(d[1], t) + '</span><span class="u429-m">' + esc(d[2]) + '</span><span class="u429-en" aria-hidden="true">↵</span></div>';
+          return '<div class="u429-o" role="option" id="' + uid + i + '" aria-selected="false">' + ic + '<span class="u429-t">' + hl(d[1], t) + '</span><span class="u429-m">' + esc(d[2]) + '</span><span class="u429-en" aria-hidden="true">↵</span></div>';
         }).join("") : '<div class="u429-no">' + T.none + "</div>";
 
-        var was = root.classList.contains("is-open");
         setOpen(true);
-        if (!was) Array.prototype.forEach.call(lb.children, function (o) { o.style.animation = "none"; void o.offsetWidth; o.style.animation = ""; });
         act = list.length ? 0 : -1;
-        paint(true);
         live.textContent = list.length ? T.count.replace("{n}", list.length) : T.none;
-      }
-      function paint(jump) {
-        Array.prototype.forEach.call(lb.querySelectorAll(".u429-o"), function (o, i) {
-          o.setAttribute("aria-selected", i === act ? "true" : "false");
-        });
-        if (jump) { pill.style.transition = "none"; void pill.offsetWidth; }
-        pill.style.setProperty("--py", (Math.max(0, act) * 36) + "px");
-        pill.style.setProperty("--po", act >= 0 ? 1 : 0);
-        if (jump) { void pill.offsetWidth; pill.style.transition = ""; }
-        if (act >= 0) input.setAttribute("aria-activedescendant", uid + act); else input.removeAttribute("aria-activedescendant");
       }
       function choose(i) {
         var d = list[i];
         if (!d) return;
         input.value = d[1];
         setOpen(false);
-        live.textContent = d[1];
         var matchedSession = sessions.find(function (s) { return (s.title || "") === d[1]; });
         if (matchedSession) {
           activeSessionId = matchedSession.id;
@@ -1993,35 +1842,10 @@
       input.addEventListener("input", render);
       input.addEventListener("click", function () { if (!root.classList.contains("is-open") && input.value.trim()) render(); });
       input.addEventListener("keydown", function (e) {
-        var open = root.classList.contains("is-open");
-        if ((e.key === "ArrowDown" || e.key === "ArrowUp") && list.length) {
-          e.preventDefault();
-          if (!open) { render(); return; }
-          act = (act + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
-          paint(false);
-        } else if (e.key === "Enter" && open && act >= 0) {
-          e.preventDefault();
-          choose(act);
-        } else if (e.key === "Escape" && open) {
-          e.preventDefault();
-          e.stopPropagation();
-          setOpen(false);
-        }
-      });
-      document.addEventListener("keydown", function (e) {
-        if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
-          e.preventDefault();
-          input.focus({ preventScroll: true });
-          input.select();
-        }
+        if (e.key === "Enter" && root.classList.contains("is-open") && act >= 0) { e.preventDefault(); choose(act); }
+        else if (e.key === "Escape") setOpen(false);
       });
       q(".u429-dd").addEventListener("mousedown", function (e) { e.preventDefault(); });
-      lb.addEventListener("pointermove", function (e) {
-        var o = e.target.closest(".u429-o");
-        if (!o) return;
-        var i = Array.prototype.indexOf.call(lb.children, o);
-        if (i !== act) { act = i; paint(false); }
-      });
       lb.addEventListener("click", function (e) {
         var o = e.target.closest(".u429-o");
         if (o) choose(Array.prototype.indexOf.call(lb.children, o));
@@ -2032,9 +1856,10 @@
     })();
 
     const searchBtn = document.getElementById("searchBtn");
+    const searchLabel = document.getElementById("searchLabel");
     searchBtn.onclick = () => {
       useSearch = !useSearch;
-      searchBtn.textContent = "Agent: " + (useSearch ? "BẬT" : "TẮT");
+      searchLabel.textContent = useSearch ? "Agent: BẬT" : "Agent";
       searchBtn.classList.toggle("active", useSearch);
     };
 
@@ -2129,6 +1954,7 @@
     });
 
     document.getElementById("logoutBtn").onclick = () => {
+      closeMobileDrawer();
       if (currentUser) saveState();
       authToken = "";
       currentUser = "";
@@ -2182,17 +2008,17 @@
       const passRaw = newAccPassInput.value;
 
       if (!emailRaw || !emailLower.includes("@")) {
-        createAccErr.textContent = "Vui lòng nhập Gmail hợp lệ (vd: tenmoi@gmail.com).";
+        createAccErr.textContent = "Nhập Gmail hợp lệ.";
         return;
       }
       if (!passRaw || passRaw.length < 4) {
-        createAccErr.textContent = "Mật khẩu mới phải có ít nhất 4 ký tự.";
+        createAccErr.textContent = "Mật khẩu tối thiểu 4 ký tự.";
         return;
       }
 
       const map = getAllAccountsMap();
       if (map[emailLower]) {
-        createAccErr.textContent = "Gmail này đã tồn tại trong danh sách.";
+        createAccErr.textContent = "Gmail này đã tồn tại.";
         return;
       }
 
@@ -2214,7 +2040,7 @@
       newAccEmailInput.value = "";
       newAccNameInput.value = "";
       newAccPassInput.value = "";
-      adminStatusMsg.textContent = `Đã tạo tài khoản ${emailRaw} (${nameRaw}).`;
+      adminStatusMsg.textContent = `Đã thêm ${emailRaw}.`;
       renderAdminAccounts();
     };
 
@@ -2232,13 +2058,6 @@
         const acc = map[key];
         const isSelf = normalizeAccountKey(currentUser) === key;
         const isShown = revealedAccounts.has(key);
-        let msgCount = 0;
-        try {
-          const savedData = JSON.parse(localStorage.getItem(getAccountStoreKey(key)) || "null");
-          if (Array.isArray(savedData?.sessions)) {
-            msgCount = savedData.sessions.reduce((sum, s) => sum + (Array.isArray(s.messages) ? s.messages.length : 0), 0);
-          }
-        } catch (_) {}
 
         const row = document.createElement("div");
         row.className = "admin-row";
@@ -2252,12 +2071,11 @@
         emailEl.textContent = isShown
           ? `${shownName} · ${acc.displayName || key}`
           : `${shownName} · ${"•".repeat(Math.max(6, (acc.displayName || key).length))}`;
-        if (isSelf) emailEl.textContent += " (Đang đăng nhập)";
 
         const subEl = document.createElement("div");
         subEl.className = "admin-sub";
         const shownPass = isShown ? (acc.password || "") : "•".repeat(Math.max(4, (acc.password || "").length));
-        subEl.textContent = `${acc.isAdmin ? "ADMIN" : (acc.roleLabel || "Thành viên")} · MK: ${shownPass} · ${msgCount} tin nhắn`;
+        subEl.textContent = `${acc.isAdmin ? "ADMIN" : "USER"} · MK: ${shownPass}`;
 
         info.appendChild(emailEl);
         info.appendChild(subEl);
@@ -2268,7 +2086,7 @@
         const eyeBtn = document.createElement("button");
         eyeBtn.type = "button";
         eyeBtn.className = "eye-btn";
-        eyeBtn.title = isShown ? "Ẩn tên và mật khẩu" : "Xem tên và mật khẩu";
+        eyeBtn.title = isShown ? "Ẩn" : "Xem tên & MK";
         eyeBtn.innerHTML = isShown ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
         eyeBtn.onclick = () => {
           if (revealedAccounts.has(key)) revealedAccounts.delete(key);
@@ -2279,26 +2097,21 @@
         const changeBtn = document.createElement("button");
         changeBtn.type = "button";
         changeBtn.className = "btn-sm";
-        changeBtn.style.flex = "0";
-        changeBtn.style.whiteSpace = "nowrap";
-        changeBtn.textContent = "Sửa / Đổi MK";
+        changeBtn.textContent = "Sửa";
         changeBtn.onclick = () => openChangePasswordModal(key, acc);
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "btn-danger-sm";
-        delBtn.textContent = "Xóa TK";
+        delBtn.textContent = "Xóa";
         delBtn.disabled = Boolean(acc.protectedRoot || isSelf);
-        if (delBtn.disabled) {
-          delBtn.title = "Không thể xóa tài khoản Admin gốc đang hoạt động";
-        }
         delBtn.onclick = () => {
           openDeleteConfirm({
-            title: "Xóa tài khoản người dùng",
-            desc: `Xóa vĩnh viễn tài khoản "${acc.displayName || key}" cùng toàn bộ lịch sử trò chuyện riêng?`,
+            title: "Xóa tài khoản",
+            desc: `Xóa tài khoản "${acc.displayName || key}"?`,
             onConfirm: () => {
               deleteAccountRecord(key);
-              adminStatusMsg.textContent = `Đã xóa tài khoản ${acc.displayName || key}.`;
+              adminStatusMsg.textContent = `Đã xóa ${acc.displayName || key}.`;
               renderAdminAccounts();
             }
           });
@@ -2323,9 +2136,7 @@
     };
 
     document.getElementById("adminCloseBtn").onclick = () => adminModal.classList.remove("show");
-    adminModal.addEventListener("click", (e) => {
-      if (e.target === adminModal) adminModal.classList.remove("show");
-    });
+    adminModal.addEventListener("click", (e) => { if (e.target === adminModal) adminModal.classList.remove("show"); });
 
     document.getElementById("changePassCancelBtn").onclick = () => changePassModal.classList.remove("show");
     document.getElementById("changePassSaveBtn").onclick = () => {
@@ -2337,23 +2148,15 @@
 
       const patch = { name: updatedName };
       if (p1 || p2) {
-        if (p1.length < 4) {
-          changePassErr.textContent = "Mật khẩu mới phải có ít nhất 4 ký tự.";
-          return;
-        }
-        if (p1 !== p2) {
-          changePassErr.textContent = "Mật khẩu xác nhận không khớp.";
-          return;
-        }
+        if (p1.length < 4) { changePassErr.textContent = "Mật khẩu tối thiểu 4 ký tự."; return; }
+        if (p1 !== p2) { changePassErr.textContent = "Mật khẩu không khớp."; return; }
         patch.password = p1;
       }
 
       upsertAccountRecord(changePassTargetKey, patch);
-      if (normalizeAccountKey(currentUser) === changePassTargetKey) {
-        syncUserUI();
-      }
+      if (normalizeAccountKey(currentUser) === changePassTargetKey) syncUserUI();
       changePassModal.classList.remove("show");
-      adminStatusMsg.textContent = `Đã cập nhật thông tin cho ${changePassTargetKey}.`;
+      adminStatusMsg.textContent = `Đã lưu ${changePassTargetKey}.`;
       renderAdminAccounts();
     };
 
@@ -2376,7 +2179,7 @@
 
       function setState(s, label) {
         root.setAttribute("data-s", s);
-        lab.textContent = label;
+        if (lab) lab.textContent = label;
       }
 
       function listen(now) {
@@ -2399,8 +2202,8 @@
         ts.forEach(clearTimeout);
         ts = [];
         setState("listen", "Listening");
-        say.className = "u084-say dim";
-        say.textContent = "Go ahead…";
+        say.className = "u084-say";
+        say.textContent = "Đang nghe...";
         t0 = performance.now();
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(listen);
@@ -2413,16 +2216,12 @@
             rec.continuous = true;
             rec.onresult = function (ev) {
               var out = "";
-              for (var i = 0; i < ev.results.length; i++) {
-                out += ev.results[i][0].transcript;
-              }
+              for (var i = 0; i < ev.results.length; i++) out += ev.results[i][0].transcript;
               liveTranscript = out.trim();
             };
             rec.onerror = function () {};
             rec.start();
-          } catch (_) {
-            rec = null;
-          }
+          } catch (_) { rec = null; }
         }
       }
 
@@ -2431,66 +2230,32 @@
         held = false;
         cancelAnimationFrame(raf);
         dots.forEach(function (d) { d.style.setProperty("--h", 0); });
-        mic.style.setProperty("--lv", 0);
         setState("think", "Thinking");
-        say.textContent = "";
-
-        if (rec) {
-          try { rec.stop(); } catch (_) {}
-          rec = null;
-        }
+        say.textContent = "...";
+        if (rec) { try { rec.stop(); } catch (_) {} rec = null; }
 
         var txt = liveTranscript || fallbackPhrases[n++ % fallbackPhrases.length];
         ts.push(setTimeout(function () {
           if (!root.isConnected) return;
-          setState("idle", "Got it");
-          say.className = "u084-say";
-          var k = 0;
-          (function type() {
-            if (!root.isConnected) return;
-            say.innerHTML = "";
-            say.appendChild(document.createTextNode(txt.slice(0, k)));
-            if (k < txt.length) {
-              var c = document.createElement("span");
-              c.className = "c";
-              say.appendChild(c);
-              k++;
-              ts.push(setTimeout(type, rm ? 0 : 38));
-            } else {
-              msgInput.value = txt;
-              msgInput.focus();
-              updateSendState();
-            }
-          })();
-        }, rm ? 300 : 1600));
+          setState("idle", "Idle");
+          say.className = "u084-say dim";
+          say.textContent = "";
+          msgInput.value = txt;
+          msgInput.focus();
+          updateSendState();
+        }, rm ? 200 : 700));
       }
 
-      mic.addEventListener("pointerdown", function (e) {
-        if (e.button !== 0) return;
-        mic.setPointerCapture(e.pointerId);
-        down();
-      });
+      mic.addEventListener("pointerdown", function (e) { if (e.button === 0) { mic.setPointerCapture(e.pointerId); down(); } });
       mic.addEventListener("pointerup", up);
       mic.addEventListener("pointercancel", up);
-      mic.addEventListener("keydown", function (e) {
-        if ((e.key === " " || e.key === "Enter") && !e.repeat) {
-          e.preventDefault();
-          down();
-        }
-      });
-      mic.addEventListener("keyup", function (e) {
-        if (e.key === " " || e.key === "Enter") {
-          e.preventDefault();
-          up();
-        }
-      });
       mic.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     })();
 
     document.getElementById("checkUpdateBtn").onclick = async () => {
       const btn = document.getElementById("checkUpdateBtn");
       const oldText = btn.textContent;
-      btn.textContent = "Đang kiểm tra...";
+      btn.textContent = "...";
       try {
         const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
@@ -2499,11 +2264,11 @@
           location.reload();
           return;
         }
-        btn.textContent = "Bản mới nhất";
-        setTimeout(() => { btn.textContent = oldText; }, 1500);
+        btn.textContent = "Mới nhất";
+        setTimeout(() => { btn.textContent = oldText; }, 1400);
       } catch {
-        btn.textContent = "Bản " + selectedVersion;
-        setTimeout(() => { btn.textContent = oldText; }, 1500);
+        btn.textContent = "v" + selectedVersion;
+        setTimeout(() => { btn.textContent = oldText; }, 1400);
       }
     };
 
