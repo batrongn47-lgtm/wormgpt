@@ -6,34 +6,75 @@
 <title>WormGPT</title>
 <style>
   :root {
+    color-scheme: light;
+    --ux-page: #F4F2EE;
+    --ux-surface: #FFFFFF;
+    --ux-surface-2: #F5F3EF;
+    --ux-surface-3: #EAE7E1;
+    --ux-ink: #16151B;
+    --ux-ink-2: #57535F;
+    --ux-ink-3: #8E8A97;
+    --ux-line: rgba(22,21,27,.09);
+    --ux-line-2: rgba(22,21,27,.17);
+    --ux-accent: #ef4444;
+    --ux-accent-2: #2F8FE0;
+    --ux-accent-soft: rgba(239,68,68,.12);
+    --ux-accent-ink: #FFFFFF;
+    --ux-mint: #119C72;
+    --ux-warn: #D6731E;
+    --ux-danger: #D93A55;
+    --ux-shadow: rgba(40,30,80,.14);
+    --ux-shadow-strong: rgba(40,30,80,.3);
+    --ux-ease: cubic-bezier(.2,.8,.2,1);
+    --ux-spring: cubic-bezier(.34,1.45,.64,1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ux-page: #07080D;
+      --ux-surface: #13141C;
+      --ux-surface-2: #1A1B25;
+      --ux-surface-3: #252632;
+      --ux-ink: #F4F0E8;
+      --ux-ink-2: rgba(244,240,232,.68);
+      --ux-ink-3: rgba(244,240,232,.45);
+      --ux-line: rgba(255,255,255,.1);
+      --ux-line-2: rgba(255,255,255,.18);
+      --ux-accent: #ef4444;
+      --ux-accent-2: #7DB4FF;
+      --ux-accent-soft: rgba(239,68,68,.15);
+      --ux-accent-ink: #FFFFFF;
+      --ux-mint: #7EE8C0;
+      --ux-warn: #FFB26B;
+      --ux-danger: #FF7D8C;
+      --ux-shadow: rgba(0,0,0,.45);
+      --ux-shadow-strong: rgba(0,0,0,.72);
+    }
+  }
+  :root[data-theme="dark"] {
     color-scheme: dark;
     --ux-page: #07080D;
     --ux-surface: #13141C;
     --ux-surface-2: #1A1B25;
     --ux-surface-3: #252632;
     --ux-ink: #F4F0E8;
-    --ux-ink-2: rgba(244, 240, 232, .68);
-    --ux-ink-3: rgba(244, 240, 232, .45);
-    --ux-line: rgba(255, 255, 255, .1);
-    --ux-line-2: rgba(255, 255, 255, .18);
+    --ux-ink-2: rgba(244,240,232,.68);
+    --ux-ink-3: rgba(244,240,232,.45);
+    --ux-line: rgba(255,255,255,.1);
+    --ux-line-2: rgba(255,255,255,.18);
     --ux-accent: #ef4444;
     --ux-accent-2: #7DB4FF;
-    --ux-accent-soft: rgba(239, 68, 68, .15);
+    --ux-accent-soft: rgba(239,68,68,.15);
     --ux-accent-ink: #FFFFFF;
     --ux-mint: #7EE8C0;
     --ux-warn: #FFB26B;
     --ux-danger: #FF7D8C;
-    --ux-shadow-strong: rgba(0, 0, 0, .72);
-    --ux-shadow: rgba(0, 0, 0, .45);
-    --ux-ease: cubic-bezier(.2, .8, .2, 1);
-    --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+    --ux-shadow: rgba(0,0,0,.45);
+    --ux-shadow-strong: rgba(0,0,0,.72);
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    height: 100%;
-    height: 100dvh;
-    overflow: hidden;
-  }
+  html, body { height: 100%; height: 100dvh; overflow: hidden; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: #090a0f;
@@ -42,9 +83,25 @@
     position: relative;
   }
 
+  .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
+  .ux { color: var(--ux-ink); -webkit-tap-highlight-color: transparent; }
+  :where(.ux) :is(button, input, textarea, select) { font: inherit; color: inherit; }
+  :where(.ux) button { cursor: pointer; }
+  .ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+  .ux [hidden] { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ux, .ux *, .ux *::before, .ux *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   /* Sidebar */
   .sidebar {
-    width: 260px;
+    width: 256px;
     background: #0d0f14;
     border-right: 1px solid #1c202b;
     display: flex;
@@ -63,12 +120,6 @@
   }
   .sidebar-backdrop.show { display: block; }
 
-  .brand-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 2px 4px;
-  }
   .brand {
     font-weight: 700;
     font-size: 15px;
@@ -76,9 +127,10 @@
     align-items: center;
     gap: 8px;
     color: #f9fafb;
+    padding: 2px 4px;
   }
   .brand-logo { width: 22px; height: 22px; display: grid; place-items: center; flex: none; }
-  .brand-logo svg { width: 22px; height: 22px; fill: #ef4444; filter: drop-shadow(0 0 8px rgba(239, 68, 68, .45)); }
+  .brand-logo svg { width: 22px; height: 22px; fill: #ef4444; }
 
   .btn-new {
     background: #ef4444;
@@ -88,24 +140,10 @@
     padding: 8px 11px;
     font-weight: 600;
     font-size: 12.5px;
-    cursor: pointer;
     text-align: left;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
   .btn-new:hover { background: #dc2626; }
-  .api-dev-link {
-    font-size: 11.5px;
-    color: #9ca3af;
-    padding: 4px 8px;
-    border-radius: 6px;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .api-dev-link:hover { background: #151923; color: #e5e7eb; }
+
   .side-section-label {
     font-size: 10px;
     font-weight: 700;
@@ -121,7 +159,6 @@
     border-radius: 7px;
     padding: 4px 8px;
     font-size: 11.5px;
-    cursor: pointer;
     white-space: nowrap;
     height: 26px;
     display: inline-flex;
@@ -159,7 +196,7 @@
     cursor: pointer;
   }
   .hist-item.active, .hist-item:hover { background: #171b26; color: #fff; }
-  .hist-del { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 14px; padding: 0 2px; }
+  .hist-del { background: none; border: none; color: #9ca3af; font-size: 14px; padding: 0 2px; }
   .hist-del:hover { color: #f87171; }
 
   /* Mode Switcher */
@@ -182,9 +219,7 @@
     padding: 0 8px;
     height: 20px;
     border-radius: 5px;
-    cursor: pointer;
     white-space: nowrap;
-    transition: background .15s, color .15s;
   }
   .mode-pill:hover { color: #f3f4f6; }
   .mode-pill.is-script.active {
@@ -198,7 +233,7 @@
     box-shadow: inset 0 0 0 1px rgba(239, 68, 68, .45);
   }
 
-  /* Lucian UX/UI Prompt #408 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#408 */
+  /* #408 Account Menu */
   .u408 {
     position: relative;
     width: 100%;
@@ -210,16 +245,13 @@
   }
   .u408-w {
     position: relative;
-    width: 236px;
+    width: 232px;
     height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .u408.is-open .u408-w {
-    height: 294px;
-    align-items: flex-start;
-  }
+  .u408.is-open .u408-w { height: 254px; align-items: flex-start; }
   .u408-av {
     position: relative;
     width: 46px;
@@ -229,29 +261,14 @@
     border-radius: 50%;
     background: #FFE1CC;
     overflow: hidden;
-    box-shadow: 0 0 0 0 transparent;
     transition: box-shadow .3s, transform .45s var(--ux-spring);
-    cursor: pointer;
     flex: none;
   }
   .u408-av:hover { transform: scale(1.05); }
-  .u408-av:active { transform: scale(.94); transition-duration: .3s, .1s; }
   .u408-av[aria-expanded="true"] {
     box-shadow: 0 0 0 3px var(--ux-page), 0 0 0 5px var(--ux-accent);
   }
-  .u408 .u408-av:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
   .u408-av svg { display: block; width: 46px; height: 46px; }
-  .u408-dot {
-    position: absolute;
-    right: 60px;
-    top: 33px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--ux-mint);
-    box-shadow: 0 0 0 2.5px var(--ux-page);
-    pointer-events: none;
-  }
   .u408-m {
     position: absolute;
     left: 0;
@@ -259,8 +276,9 @@
     top: 54px;
     padding: 6px;
     border-radius: 16px;
-    background: var(--ux-surface);
-    box-shadow: inset 0 0 0 1px var(--ux-line), 0 22px 44px -18px var(--ux-shadow-strong), 0 4px 12px -6px var(--ux-shadow);
+    background: var(--ux-surface-2);
+    border: 1px solid var(--ux-line-2);
+    box-shadow: 0 22px 44px -18px var(--ux-shadow-strong);
     transform-origin: 50% -35px;
     transform: scale(.16);
     opacity: 0;
@@ -268,39 +286,15 @@
     transition: transform .28s var(--ux-ease), opacity .2s, visibility 0s .28s;
     z-index: 55;
   }
-  .u408-m::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -5px;
-    width: 10px;
-    height: 10px;
-    margin-left: -5px;
-    border-radius: 2px;
-    background: var(--ux-surface);
-    box-shadow: -1px -1px 0 0 var(--ux-line);
-    transform: rotate(45deg);
-  }
   .u408.is-open .u408-m {
     transform: none;
     opacity: 1;
     visibility: visible;
     transition: transform .55s var(--ux-spring), opacity .15s, visibility 0s;
   }
-  .u408-m > * {
-    position: relative;
-    opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity .15s, transform .35s var(--ux-spring);
-  }
-  .u408.is-open .u408-m > * {
-    opacity: 1;
-    transform: none;
-    transition-delay: calc(70ms + var(--i) * 35ms);
-  }
   .u408-hd { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; }
-  .u408-hd b { font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: var(--ux-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .u408-hd span { font-size: 11.5px; color: var(--ux-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u408-hd b { font-size: 13px; color: var(--ux-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u408-hd span { font-size: 11px; color: var(--ux-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .u408-it {
     display: flex;
     align-items: center;
@@ -316,15 +310,11 @@
     font-weight: 500;
     color: var(--ux-ink);
     text-align: left;
-    cursor: pointer;
   }
   .u408-it-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .u408-it-meta { font-size: 11px; color: var(--ux-ink-3); white-space: nowrap; }
-  .u408-it:hover, .u408-it:focus-visible { background: var(--ux-surface-2); outline: none; }
-  .u408-it svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ux-ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .u408-it:hover { background: var(--ux-surface-3); }
   .u408-it.is-out { color: var(--ux-danger); }
-  .u408-it.is-out svg { stroke: var(--ux-danger); }
-  .u408-it.is-out:hover, .u408-it.is-out:focus-visible { background: color-mix(in srgb, var(--ux-danger) 10%, transparent); }
   .u408-hr { height: 1px; margin: 5px 4px; background: var(--ux-line); }
 
   /* Main */
@@ -351,10 +341,8 @@
     color: #f3f4f6;
     font-size: 14px;
     place-items: center;
-    cursor: pointer;
-    flex: none;
   }
-  .model-select, .ver-select {
+  .ver-select {
     background: #141822;
     color: #f3f4f6;
     border: 1px solid #262c3d;
@@ -394,7 +382,7 @@
     color: #6ee7b7;
   }
 
-  /* Chat & Welcome Hero */
+  /* Chat */
   .chat-area {
     flex: 1;
     overflow-y: auto;
@@ -415,17 +403,16 @@
     padding: 16px 8px;
   }
   .welcome-emblem {
-    width: 64px;
-    height: 64px;
-    border-radius: 18px;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
     background: radial-gradient(circle at 35% 25%, rgba(239, 68, 68, .28), rgba(12, 13, 19, .95) 75%);
     border: 1px solid rgba(239, 68, 68, .35);
     display: grid;
     place-items: center;
-    box-shadow: 0 12px 30px rgba(239, 68, 68, .22);
   }
-  .welcome-emblem svg { width: 38px; height: 38px; fill: #ef4444; }
-  .welcome-title { font-size: 19px; font-weight: 700; color: #f9fafb; }
+  .welcome-emblem svg { width: 34px; height: 34px; fill: #ef4444; }
+  .welcome-title { font-size: 18px; font-weight: 700; color: #f9fafb; }
   .welcome-sub { font-size: 12.5px; color: #9ca3af; line-height: 1.45; }
 
   .msg { max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; }
@@ -441,120 +428,291 @@
   .msg-user .bubble { background: #991b1b; color: #fff; max-width: 84%; }
   .msg-ai .bubble { background: #141822; border: 1px solid #222838; color: #e5e7eb; max-width: 100%; }
   .msg-meta { display: flex; gap: 8px; font-size: 11px; color: #9ca3af; padding: 0 2px; }
-  .msg-meta button { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 11px; }
+  .msg-meta button { background: none; border: none; color: #9ca3af; font-size: 11px; }
   .msg-meta button:hover { color: #fff; }
 
-  /* Compact Composer */
+  /* #453 Thinking text */
+  .u453 { position: relative; width: 100%; margin-bottom: 6px; }
+  .u453-w { position: relative; width: 100%; }
+  .u453-h {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    margin-left: -6px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ux-ink-2);
+    transition: background-color .2s var(--ux-ease), color .2s var(--ux-ease);
+  }
+  .u453-h:hover { background: rgba(255, 255, 255, .06); color: var(--ux-ink); }
+  .u453-ic { flex: none; width: 16px; height: 16px; color: var(--ux-accent); transition: color .5s var(--ux-ease); }
+  .u453-ic svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+  .u453.is-done .u453-ic { color: var(--ux-ink-3); }
+  .u453-tx { display: grid; }
+  .u453-tx > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition: opacity .4s var(--ux-ease), transform .5s var(--ux-ease), filter .4s var(--ux-ease);
+  }
+  .u453-a {
+    color: var(--ux-ink-3);
+    background: linear-gradient(100deg, var(--ux-ink-3) 0 36%, var(--ux-ink) 50%, var(--ux-ink-3) 64% 100%);
+    background-size: 280% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: u453-sh 1.9s cubic-bezier(.45,0,.55,1) infinite;
+  }
+  @keyframes u453-sh { to { background-position: 0 0; } }
+  .u453-b { opacity: 0; transform: translateY(7px); filter: blur(3px); }
+  .u453.is-done .u453-a { opacity: 0; transform: translateY(-7px); filter: blur(3px); }
+  .u453.is-done .u453-b { opacity: 1; transform: none; filter: none; }
+  .u453-cv {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .75;
+    transition: transform .45s cubic-bezier(.3,1.5,.5,1);
+  }
+  .u453-h[aria-expanded="true"] .u453-cv { transform: rotate(90deg); }
+  .u453-pn { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.3,.9,.3,1); }
+  .u453-h[aria-expanded="true"] + .u453-pn { grid-template-rows: 1fr; }
+  .u453-in { min-height: 0; overflow: hidden; }
+  .u453-ls {
+    margin: 4px 0 6px 6px;
+    padding: 1px 0 1px 14px;
+    border-left: 1.5px solid var(--ux-line-2);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity .3s var(--ux-ease), transform .45s var(--ux-ease);
+  }
+  .u453-h[aria-expanded="true"] + .u453-pn .u453-ls { opacity: 1; transform: none; transition-delay: .06s; }
+  .u453-ln {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(5px);
+    filter: blur(3px);
+    transition: grid-template-rows .45s var(--ux-ease), opacity .45s var(--ux-ease) .08s, transform .55s cubic-bezier(.3,1.4,.5,1) .08s, filter .45s var(--ux-ease) .08s;
+  }
+  .u453-ln.is-on { grid-template-rows: 1fr; opacity: 1; transform: none; filter: none; }
+  .u453-ln > span { min-height: 0; overflow: hidden; }
+  .u453-ln > span > span { display: block; padding: 2px 0; font-size: 12.5px; line-height: 18px; color: var(--ux-ink-2); }
+  .u453.is-done .u453-ln > span > span { color: var(--ux-ink-3); }
+  .u453-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Composer + #452 AI prompt box */
   .composer-wrap {
     border-top: 1px solid #181c26;
     background: #0c0e13;
-    padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
   }
-  .composer {
+  .composer-inner {
     max-width: 820px;
     margin: 0 auto;
-    background: #131722;
-    border: 1px solid #242b3d;
-    border-radius: 12px;
-    padding: 7px 9px;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
-  .preview-bar { display: none; align-items: center; gap: 8px; }
+  .preview-bar { display: none; align-items: center; gap: 8px; padding: 0 2px; }
   .preview-bar.show { display: flex; }
-  .preview-bar img { height: 42px; border-radius: 6px; border: 1px solid #374151; }
-  textarea#msgInput {
+  .preview-bar img { height: 38px; border-radius: 6px; border: 1px solid #374151; }
+
+  @property --u452-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .u452 {
+    position: relative;
     width: 100%;
-    background: transparent;
-    border: none;
-    color: #f3f4f6;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .u452-box {
+    position: relative;
+    width: 100%;
+    padding: 12px 12px 10px 16px;
+    border-radius: 20px;
+    background: var(--ux-surface-2);
+    box-shadow: 0 0 0 1px var(--ux-line-2), 0 14px 32px -20px var(--ux-shadow-strong);
+    cursor: text;
+    transition: box-shadow .25s var(--ux-ease);
+  }
+  .u452-box:focus-within {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 14px 32px -20px var(--ux-shadow-strong);
+  }
+  .u452-glow {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--u452-a), transparent 0 58%, var(--ux-accent-2) 76%, var(--ux-accent) 88%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s var(--ux-ease);
+    animation: u452-spin 2.4s linear infinite paused;
+  }
+  .u452.is-gen .u452-glow { opacity: 1; animation-play-state: running; }
+  @keyframes u452-spin { to { --u452-a: 360deg; } }
+
+  .u452-ta {
+    display: block;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    padding: 0 6px 0 0;
+    border: 0;
     resize: none;
-    min-height: 32px;
-    max-height: 120px;
-    font-size: 13.5px;
-    line-height: 1.38;
+    background: none;
     outline: none;
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--ux-ink);
+    overflow-y: hidden;
+    scrollbar-width: none;
+    transition: height .34s cubic-bezier(.3,1.25,.5,1);
   }
-  .toolbar {
+  .u452-ta::-webkit-scrollbar { display: none; }
+  .u452-ta::placeholder { color: var(--ux-ink-3); opacity: 1; }
+  .u452 .u452-ta:focus-visible { outline: none; }
+
+  .u452-fly {
+    position: absolute;
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--ux-ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .u452-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 5px;
-  }
-  .tool-left {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: nowrap;
+    margin-top: 10px;
     overflow-x: auto;
     scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
-  .tool-left::-webkit-scrollbar { display: none; }
+  .u452-bar::-webkit-scrollbar { display: none; }
 
-  .tool-btn {
-    background: #1a1f2d;
-    color: #dce2ee;
-    border: 1px solid #2a3144;
-    border-radius: 6px;
-    height: 26px;
-    padding: 0 7px;
-    font-size: 11px;
-    font-weight: 500;
-    cursor: pointer;
+  .u452-add, .u452-md, .u452-tool, .u452-send {
+    flex: none;
+    height: 32px;
+    border: 0;
     display: inline-flex;
     align-items: center;
-    gap: 3.5px;
-    white-space: nowrap;
-    flex: none;
+    justify-content: center;
+    transition: background-color .2s var(--ux-ease), color .2s var(--ux-ease), box-shadow .2s, transform .45s var(--ux-spring);
   }
-  .tool-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .tool-btn.active { border-color: #ef4444; color: #fca5a5; background: #261418; }
+  .u452-add {
+    width: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ux-ink-2);
+    box-shadow: inset 0 0 0 1px var(--ux-line-2);
+  }
+  .u452-add:hover { background: var(--ux-surface-3); color: var(--ux-ink); }
+  .u452-add svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-  .stop-btn {
-    background: #3a141b;
-    color: #fda4af;
-    border: 1px solid #ef4444;
-    border-radius: 6px;
-    height: 26px;
-    padding: 0 8px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
+  .u452-md {
+    gap: 4px;
+    padding: 0 10px;
+    border-radius: 16px;
+    background: var(--ux-surface-3);
+    color: var(--ux-ink);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .u452-mv {
+    position: relative;
+    display: inline-block;
+    height: 18px;
+    overflow: hidden;
+    transition: width .45s cubic-bezier(.3,1.3,.5,1);
+  }
+  .u452-mv b {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 600;
+    line-height: 18px;
     white-space: nowrap;
-    flex: none;
+    transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .25s var(--ux-ease);
   }
-  .stop-btn:hover { background: #ef4444; color: #fff; }
+  .u452-mv b.is-in { transform: translateY(100%); opacity: 0; transition: none; }
+  .u452-mv b.is-out { transform: translateY(-100%); opacity: 0; }
+  .u452-md svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; opacity: .75; }
 
-  .send-btn {
-    background: #252b3b;
-    color: #fff;
-    border: none;
-    border-radius: 7px;
-    width: 28px;
-    height: 28px;
-    display: grid;
-    place-items: center;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    flex: none;
+  .u452-tool {
+    gap: 4px;
+    padding: 0 9px;
+    border-radius: 16px;
+    background: none;
+    color: var(--ux-ink-2);
+    border: 1px solid var(--ux-line-2);
+    font-size: 11.5px;
+    font-weight: 500;
   }
-  .send-btn:not(:disabled) { background: #ef4444; }
-  .send-btn.is-running { background: #ef4444; color: #fff; opacity: 1; cursor: pointer; font-size: 10.5px; }
-  .send-btn:disabled:not(.is-running) { opacity: 0.45; cursor: not-allowed; }
+  .u452-tool:hover { background: var(--ux-surface-3); color: var(--ux-ink); }
+  .u452-tool.active { border-color: #ef4444; color: #fca5a5; background: rgba(239, 68, 68, .15); }
+
+  .u452-send {
+    position: relative;
+    width: 32px;
+    padding: 0;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--ux-ink);
+    color: var(--ux-page);
+  }
+  .u452-send[aria-disabled="true"] {
+    background: var(--ux-surface-3);
+    color: var(--ux-ink-3);
+    cursor: default;
+  }
+  .u452-send:not([aria-disabled="true"]):active {
+    transform: scale(.88);
+    transition-duration: .2s, .2s, .2s, .1s;
+  }
+  .u452-send svg, .u452-sq {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transition: transform .5s cubic-bezier(.34,1.6,.5,1), opacity .22s var(--ux-ease);
+  }
+  .u452-send svg { width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .u452-sq { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 2.5px; background: currentColor; opacity: 0; transform: scale(.2) rotate(-90deg); }
+  .u452.is-gen .u452-send svg { opacity: 0; transform: translateY(-7px) scale(.3); }
+  .u452.is-gen .u452-sq { opacity: 1; transform: none; }
+  .u452-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   .params-panel {
     display: none;
     gap: 8px;
     flex-wrap: wrap;
-    padding-top: 5px;
-    border-top: 1px solid #222838;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: #131722;
+    border: 1px solid #222838;
     font-size: 11px;
     color: #cbd5e1;
   }
-  .params-panel.show { display: flex; }
+  .params-panel.show { display: flex; align-items: center; }
   .params-panel input[type="number"] {
     width: 68px;
     background: #0d1017;
@@ -576,262 +734,12 @@
     font-size: 11px;
   }
   .composer-note {
-    max-width: 820px;
-    margin: 4px auto 0;
     text-align: center;
     font-size: 10px;
     color: #6b7280;
   }
 
-  /* Shared .ux base */
-  .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
-  .ux { color: var(--ux-ink); -webkit-tap-highlight-color: transparent; }
-  .ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
-  .ux [hidden] { display: none !important; }
-
-  /* Compact #084 Voice-reactive dot loader */
-  .u084 {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 26px;
-    padding: 0 5px 0 7px;
-    border-radius: 6px;
-    background: #1a1f2d;
-    border: 1px solid #2a3144;
-    flex: none;
-  }
-  .u084-lab { display: none; }
-  .u084-dots { display: flex; align-items: center; justify-content: center; gap: 2.5px; height: 15px; }
-  .u084-dots i {
-    display: block;
-    width: 2.5px;
-    height: calc(3px + var(--h, 0) * 9px);
-    border-radius: 999px;
-    background: linear-gradient(180deg, var(--c1), var(--c2));
-    transition: height .12s linear;
-  }
-  .u084-dots i:nth-child(1) { --c1: #22C3A6; --c2: #0EA5E9; }
-  .u084-dots i:nth-child(2) { --c1: #3D8BFF; --c2: #7B61FF; }
-  .u084-dots i:nth-child(3) { --c1: #7B61FF; --c2: #B04FD0; }
-  .u084-dots i:nth-child(4) { --c1: #FF6B8B; --c2: #E5484D; }
-  .u084-dots i:nth-child(5) { --c1: #FFB547; --c2: #FF7A45; }
-  .u084[data-s="idle"] .u084-dots i {
-    animation: u084-breath 2.4s ease-in-out infinite;
-    animation-delay: calc(var(--i) * .12s);
-  }
-  @keyframes u084-breath { 50% { transform: scale(1.15); opacity: .75; } }
-  .u084[data-s="think"] .u084-dots i {
-    height: 4px;
-    animation: u084-wave 1s cubic-bezier(.45, 0, .55, 1) infinite;
-    animation-delay: calc(var(--i) * .1s);
-  }
-  @keyframes u084-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } }
-  .u084-say {
-    max-width: 76px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--ux-ink-2);
-  }
-  .u084-say.dim { display: none; }
-  .u084-mic {
-    position: relative;
-    width: 19px;
-    height: 19px;
-    border: 0;
-    padding: 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: #f3f4f6;
-    color: #090a0f;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    cursor: pointer;
-  }
-  .u084-mic svg { width: 10.5px; height: 10.5px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; }
-  .u084[data-s="listen"] { border-color: var(--ux-danger); }
-  .u084[data-s="listen"] .u084-mic { background: var(--ux-danger); color: #fff; }
-  .u084[data-s="listen"] .u084-say { display: inline-block; color: var(--ux-danger); }
-
-  /* Compact #429 Search autocomplete */
-  .u429 { position: relative; width: 132px; height: 26px; flex: none; }
-  .u429-w { position: relative; width: 100%; }
-  .u429-f {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    height: 26px;
-    padding: 0 6px 0 7px;
-    border-radius: 6px;
-    background: #141822;
-    border: 1px solid #262c3d;
-    cursor: text;
-  }
-  .u429-f:focus-within, .u429.is-open .u429-f { border-color: var(--ux-accent); }
-  .u429-f > svg { flex: none; width: 12px; height: 12px; fill: none; stroke: var(--ux-ink-3); stroke-width: 2; stroke-linecap: round; }
-  .u429-in {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    outline: none;
-    font-size: 11px;
-    color: var(--ux-ink);
-  }
-  .u429-in::placeholder { color: var(--ux-ink-3); opacity: 1; }
-  .u429-kb { display: none; }
-  .u429-dd {
-    position: absolute;
-    left: 0;
-    min-width: 230px;
-    top: calc(100% + 5px);
-    z-index: 50;
-    padding: 5px;
-    border-radius: 10px;
-    background: var(--ux-surface-2);
-    border: 1px solid var(--ux-line-2);
-    box-shadow: 0 18px 36px -14px var(--ux-shadow-strong);
-    opacity: 0;
-    transform: translateY(-6px) scale(.97);
-    visibility: hidden;
-    transition: opacity .15s var(--ux-ease), transform .18s var(--ux-ease), visibility 0s linear .18s;
-  }
-  .u429.is-open .u429-dd {
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-    transition: opacity .16s var(--ux-ease), transform .22s var(--ux-ease), visibility 0s;
-  }
-  .u429-pill { display: none; }
-  .u429-lb { position: relative; }
-  .u429-o {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 32px;
-    padding: 4px 7px;
-    border-radius: 7px;
-    cursor: pointer;
-    color: var(--ux-ink-2);
-  }
-  .u429-o[aria-selected="true"], .u429-o:hover { background: rgba(255, 255, 255, .07); color: var(--ux-ink); }
-  .u429-ic {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
-    display: grid;
-    place-items: center;
-    background: var(--ux-surface-3);
-    color: var(--ux-ink-2);
-  }
-  .u429-ic svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .u429-t { flex: 1; min-width: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .u429-t mark { background: none; color: #fff; font-weight: 700; }
-  .u429-m { flex: none; font-size: 10.5px; color: var(--ux-ink-3); }
-  .u429-en { font-size: 10px; color: var(--ux-ink-3); }
-  .u429-no { padding: 8px; font-size: 11.5px; color: var(--ux-ink-3); }
-  .u429-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  /* #432 File upload */
-  .u432 { position: relative; width: 100%; display: none; }
-  .u432.is-visible, .u432.is-drag, .u432.is-up { display: block; }
-  .u432-dz {
-    position: relative;
-    width: 100%;
-    min-height: 76px;
-    border-radius: 10px;
-    padding: 8px 12px;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, .025);
-    border: 1.5px dashed var(--ux-line-2);
-    cursor: pointer;
-  }
-  .u432-idle, .u432-up { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .u432.is-up .u432-idle { opacity: 0; pointer-events: none; }
-  .u432-ar { width: 28px; height: 28px; margin-bottom: 4px; border-radius: 8px; display: grid; place-items: center; background: var(--ux-surface-2); color: var(--ux-ink-2); }
-  .u432-ar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .u432-idle b { font-size: 12px; font-weight: 600; }
-  .u432-idle b + b { display: none; color: var(--ux-accent); }
-  .u432-idle small { margin-top: 2px; font-size: 10.5px; color: var(--ux-ink-3); }
-  .u432-br { padding: 0; border: 0; background: none; font-weight: 650; color: var(--ux-accent); text-decoration: underline; cursor: pointer; }
-  .u432-up { opacity: 0; pointer-events: none; }
-  .u432.is-up .u432-up { opacity: 1; }
-  .u432-st { position: relative; width: 56px; height: 56px; display: grid; place-items: center; }
-  .u432-ring { position: absolute; inset: 0; width: 56px; height: 56px; transform: rotate(-90deg); }
-  .u432-ring circle { fill: none; stroke-width: 3.5; stroke-linecap: round; }
-  .u432-ring .tk { stroke: var(--ux-line); }
-  .u432-ring .pg { stroke: var(--ux-accent); stroke-dasharray: 289; stroke-dashoffset: 289; }
-  .u432.is-done .u432-ring .pg { stroke: var(--ux-mint); }
-  .u432-doc { width: 26px; height: 32px; overflow: visible; }
-  .u432-doc .pp { fill: var(--ux-surface-3); stroke: var(--ux-line-2); stroke-width: 1.4; }
-  .u432-doc .fd { fill: var(--ux-line-2); }
-  .u432-doc .ln { fill: var(--ux-line-2); }
-  .u432-doc .tg { fill: var(--c, #E5484D); }
-  .u432-doc text { font: 800 8.5px/1 system-ui, sans-serif; fill: #fff; }
-  .u432-ok { position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--ux-mint); color: var(--ux-surface); opacity: 0; }
-  .u432-ok svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 3; }
-  .u432.is-done .u432-ok { opacity: 1; }
-  .u432-nm { margin-top: 4px; font-size: 11px; font-weight: 600; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .u432-nm small { color: var(--ux-ink-3); }
-  .u432-file, .u432-live { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-
-  /* #436 Delete confirmation */
-  .u436 {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    display: grid;
-    place-items: center;
-    padding: 16px;
-    background: rgba(0, 0, 0, .65);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .2s var(--ux-ease), visibility 0s linear .2s;
-  }
-  .u436.is-open { opacity: 1; visibility: visible; transition: opacity .22s var(--ux-ease), visibility 0s; }
-  .u436-card {
-    width: 320px;
-    max-width: 100%;
-    padding: 20px 18px 16px;
-    border-radius: 18px;
-    background: var(--ux-surface-2);
-    border: 1px solid var(--ux-line-2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-  .u436-st { position: relative; width: 70px; height: 70px; display: grid; place-items: center; margin-bottom: 8px; }
-  .u436-bin { width: 44px; height: 52px; overflow: visible; }
-  .u436-lid { transform-origin: 42px 14px; transition: transform .35s var(--ux-spring); }
-  .u436.is-del .u436-lid { transform: rotate(-38deg) translateY(-4px); }
-  .u436-sheet { position: absolute; width: 20px; height: 24px; border-radius: 4px; background: var(--ux-ink); opacity: 0; }
-  .u436.is-del .u436-sheet { animation: u436-drop .55s var(--ux-ease) forwards; }
-  @keyframes u436-drop {
-    0% { opacity: 0; transform: translateY(-28px) rotate(-10deg); }
-    45% { opacity: 1; transform: translateY(2px) rotate(4deg); }
-    100% { opacity: 0; transform: translateY(12px) scale(.7); }
-  }
-  .u436-title { font-size: 15px; font-weight: 700; color: var(--ux-ink); }
-  .u436-desc { margin-top: 5px; font-size: 12px; color: var(--ux-ink-2); line-height: 1.4; }
-  .u436-kb { margin-top: 6px; font-size: 10.5px; color: var(--ux-ink-3); }
-  .u436-acts { display: flex; gap: 8px; width: 100%; margin-top: 14px; }
-  .u436-btn { flex: 1; height: 34px; border-radius: 9px; border: 1px solid var(--ux-line-2); background: var(--ux-surface-3); color: var(--ux-ink); font-size: 12px; font-weight: 600; cursor: pointer; }
-  .u436-btn.is-del { border-color: transparent; background: var(--ux-danger); color: #0b0c12; }
-  .u436-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  /* Full-screen Login Only Gate */
+  /* Auth & Modals */
   .auth-gate {
     position: fixed;
     inset: 0;
@@ -853,10 +761,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
   }
-  .auth-gate-head { display: flex; align-items: center; gap: 10px; }
-  .auth-gate-head svg { width: 24px; height: 24px; fill: #ef4444; }
   .auth-gate-card input {
     background: #0b0d13;
     border: 1px solid #272e40;
@@ -867,59 +772,38 @@
     outline: none;
     width: 100%;
   }
-  .auth-gate-card input:focus { border-color: #ef4444; }
-
-  .pass-wrap {
-    position: relative;
-    display: flex;
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .68);
+    display: none;
     align-items: center;
-    flex: 1;
-    min-width: 130px;
+    justify-content: center;
+    z-index: 60;
+    padding: 12px;
   }
-  .pass-wrap input {
-    width: 100%;
-    padding-right: 34px;
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: #141720;
+    border: 1px solid #2a3042;
+    border-radius: 12px;
+    padding: 16px;
+    width: 350px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .modal-wide { width: 540px; max-height: 88dvh; overflow-y: auto; }
+  .modal input {
     background: #0d0f15;
     border: 1px solid #2b3144;
     color: #fff;
     border-radius: 7px;
-    padding-top: 7px;
-    padding-bottom: 7px;
-    padding-left: 9px;
+    padding: 7px 9px;
     font-size: 12.5px;
   }
-  .pass-eye-toggle {
-    position: absolute;
-    right: 6px;
-    background: none;
-    border: none;
-    color: #9ca3af;
-    cursor: pointer;
-    width: 24px;
-    height: 24px;
-    display: grid;
-    place-items: center;
-    border-radius: 5px;
-  }
-  .pass-eye-toggle:hover { color: #fca5a5; background: rgba(255, 255, 255, .05); }
-  .pass-eye-toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, .68);
-    display: none; align-items: center; justify-content: center; z-index: 60; padding: 12px;
-  }
-  .modal-backdrop.show { display: flex; }
-  .modal {
-    background: #141720; border: 1px solid #2a3042; border-radius: 12px;
-    padding: 16px; width: 350px; max-width: 100%; display: flex; flex-direction: column; gap: 9px;
-  }
-  .modal-wide { width: 560px; max-height: 88dvh; overflow-y: auto; }
-  .modal input, .modal select {
-    background: #0d0f15; border: 1px solid #2b3144; color: #fff;
-    border-radius: 7px; padding: 7px 9px; font-size: 12.5px;
-  }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-
   .admin-create-box {
     background: #0e1118;
     border: 1px solid #252c3f;
@@ -930,8 +814,8 @@
     gap: 7px;
   }
   .admin-create-grid { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .admin-create-grid > input { flex: 1; min-width: 130px; }
-  .admin-list { display: flex; flex-direction: column; gap: 7px; max-height: 250px; overflow-y: auto; }
+  .admin-create-grid > input { flex: 1; min-width: 120px; }
+  .admin-list { display: flex; flex-direction: column; gap: 7px; max-height: 240px; overflow-y: auto; }
   .admin-row {
     background: #0e1118;
     border: 1px solid #242a3b;
@@ -943,23 +827,9 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .admin-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-  .admin-email { font-size: 12.5px; font-weight: 600; color: #f3f4f6; word-break: break-all; }
-  .admin-sub { font-size: 11px; color: #9ca3af; font-variant-numeric: tabular-nums; }
-  .admin-row-btns { display: flex; gap: 5px; flex: none; align-items: center; }
-  .eye-btn {
-    background: #171b26;
-    border: 1px solid #2c3347;
-    color: #e5e7eb;
-    border-radius: 6px;
-    width: 26px;
-    height: 26px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-  }
-  .eye-btn:hover { border-color: #ef4444; color: #fca5a5; }
-  .eye-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .admin-email { font-size: 12.5px; font-weight: 600; color: #f3f4f6; }
+  .admin-sub { font-size: 11px; color: #9ca3af; }
+  .admin-row-btns { display: flex; gap: 5px; }
   .btn-danger-sm {
     background: #2b1318;
     border: 1px solid #692330;
@@ -968,19 +838,8 @@
     padding: 4px 8px;
     height: 26px;
     font-size: 11px;
-    cursor: pointer;
   }
-  .btn-danger-sm:hover:not(:disabled) { background: #dc2626; color: #fff; border-color: #dc2626; }
   .btn-danger-sm:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ux, .ux *, .ux *::before, .ux *::after {
-      animation-duration: .001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: .001ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
 
   @media (max-width: 768px) {
     .sidebar {
@@ -994,9 +853,7 @@
     .sidebar.open { transform: translateX(0); }
     .menu-btn { display: grid; }
     .pill-tag { display: none; }
-    .model-select { max-width: 118px; }
-    .ver-select { max-width: 100px; }
-    .u429 { width: 100px; }
+    .ver-select { max-width: 96px; }
     .composer-note { display: none; }
   }
 </style>
@@ -1005,18 +862,17 @@
   <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
   <aside id="sidebar" class="sidebar">
-    <div class="brand-row">
-      <div class="brand">
-        <span class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08-4.778 2.758a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/>
-          </svg>
-        </span>
-        <span>WormGPT</span>
-      </div>
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073z"/>
+        </svg>
+      </span>
+      <span>WormGPT</span>
     </div>
+
     <button id="newChatBtn" class="btn-new" type="button">+ Cuộc trò chuyện mới</button>
-    <a class="api-dev-link" href="#api-developer" onclick="event.preventDefault(); closeMobileDrawer(); document.getElementById('paramsPanel').classList.add('show'); document.getElementById('msgInput').focus();">&gt;_ API Developer</a>
+
     <div class="side-section-label">LỊCH SỬ TRÒ CHUYỆN</div>
     <div class="side-actions">
       <button id="exportBtn" class="btn-sm" type="button">Xuất JSON</button>
@@ -1027,26 +883,21 @@
     <!-- Lucian UX/UI Prompt #408 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#408 -->
     <div class="ux u408" id="accountMenu408">
       <div class="u408-w">
-        <button type="button" class="u408-av" aria-label="Open account menu" aria-haspopup="menu" aria-expanded="false">
-          <svg viewBox="0 0 46 46" aria-hidden="true"><path d="M7 46c1.6-8.6 7.6-13 16-13s14.4 4.4 16 13z" fill="#6366F1"/><path d="M19.6 29h6.8v5.4a3.4 3.4 0 0 1-6.8 0z" fill="#E9B08C"/><circle cx="23" cy="21" r="9" fill="#F6C6A4"/><path d="M13.6 21.6c-.8-7 3.6-11.6 9.6-11.6s10.2 4.4 9.4 11c-3-.6-5.8-2.6-7.4-5.2-2.6 3.2-7 5.2-11.6 5.8z" fill="#2B2238"/><circle cx="19.6" cy="22.6" r="1" fill="#2B2238"/><circle cx="26.4" cy="22.6" r="1" fill="#2B2238"/><path d="M20.8 25.8c1.3 1 3.1 1 4.4 0" fill="none" stroke="#2B2238" stroke-width="1.2" stroke-linecap="round"/><circle cx="17.4" cy="25" r="1.4" fill="#F49B8A" opacity=".55"/><circle cx="28.6" cy="25" r="1.4" fill="#F49B8A" opacity=".55"/></svg>
+        <button type="button" class="u408-av" aria-label="Menu tài khoản" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 46 46" aria-hidden="true"><path d="M7 46c1.6-8.6 7.6-13 16-13s14.4 4.4 16 13z" fill="#6366F1"/><circle cx="23" cy="21" r="9" fill="#F6C6A4"/></svg>
         </button>
-        <span class="u408-dot" aria-hidden="true"></span>
-        <div class="u408-m" role="menu" aria-label="Account menu">
-          <div class="u408-hd" style="--i:0"><b id="u408Name">Chưa đăng nhập</b><span id="u408Email">—</span></div>
-          <button type="button" class="u408-it" id="u408AccountBtn" role="menuitem" tabindex="-1" style="--i:1">
-            <span class="u408-it-main"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="6.2" r="3.2"/><path d="M3 16c.6-3.2 3-5 6-5s5.4 1.8 6 5"/></svg><span>Tài khoản</span></span>
+        <div class="u408-m" role="menu">
+          <div class="u408-hd"><b id="u408Name">Chưa đăng nhập</b><span id="u408Email">—</span></div>
+          <button type="button" class="u408-it" id="u408AccountBtn" role="menuitem">
+            <span class="u408-it-main"><span>Tài khoản</span></span>
             <span class="u408-it-meta" id="u408RoleBadge"></span>
           </button>
-          <button type="button" class="u408-it" id="u408UpdateBtn" role="menuitem" tabindex="-1" style="--i:2">
-            <span class="u408-it-main"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M15 8a6 6 0 1 1-1.6-4.1"/><path d="M15 3.5v4h-4"/></svg><span>Cập nhật</span></span>
-            <span class="u408-it-meta" id="u408UpdateStatus">v1.4.0</span>
+          <button type="button" class="u408-it" id="u408ParamsBtn" role="menuitem">
+            <span class="u408-it-main"><span>Tham số</span></span>
           </button>
-          <button type="button" class="u408-it" id="u408ParamsBtn" role="menuitem" tabindex="-1" style="--i:3">
-            <span class="u408-it-main"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="2.4"/><path d="M9 1.8v2M9 14.2v2M1.8 9h2M14.2 9h2M3.9 3.9l1.4 1.4M12.7 12.7l1.4 1.4M3.9 14.1l1.4-1.4M12.7 5.3l1.4-1.4"/></svg><span>Tham số</span></span>
-          </button>
-          <div class="u408-hr" role="separator" style="--i:4"></div>
-          <button type="button" class="u408-it is-out" id="u408LogoutBtn" role="menuitem" tabindex="-1" style="--i:5">
-            <span class="u408-it-main"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7"/><path d="M11.5 12.5 15 9l-3.5-3.5M15 9H7.5"/></svg><span>Thoát</span></span>
+          <div class="u408-hr" role="separator"></div>
+          <button type="button" class="u408-it is-out" id="u408LogoutBtn" role="menuitem">
+            <span class="u408-it-main"><span>Thoát</span></span>
           </button>
         </div>
       </div>
@@ -1057,32 +908,16 @@
     <header class="topbar">
       <div class="top-left">
         <button id="menuBtn" class="menu-btn" type="button" aria-label="Menu">☰</button>
-
         <div class="mode-switch" role="group" aria-label="Chế độ API">
-          <button id="modeScriptBtn" class="mode-pill is-script" type="button" title="LM Studio Local (Không giới hạn)">Chế độ Script</button>
-          <button id="modeBlockedBtn" class="mode-pill is-blocked active" type="button" title="Cloud Worker API (Có giới hạn token)">Chế độ Chặn</button>
-        </div>
-
-        <select id="modelSelect" class="model-select"></select>
-
-        <!-- #429 Search autocomplete -->
-        <div class="ux u429">
-          <div class="u429-w">
-            <label class="u429-f">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-              <input class="u429-in" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Search" placeholder="Tìm..." autocomplete="off" spellcheck="false">
-              <kbd class="u429-kb" aria-hidden="true"></kbd>
-            </label>
-            <div class="u429-dd"><i class="u429-pill" aria-hidden="true"></i><div class="u429-lb" role="listbox"></div></div>
-          </div>
-          <p class="u429-live" role="status"></p>
+          <button id="modeScriptBtn" class="mode-pill is-script" type="button">Chế độ Script</button>
+          <button id="modeBlockedBtn" class="mode-pill is-blocked active" type="button">Chế độ Chặn</button>
         </div>
       </div>
 
       <div class="top-right">
         <span id="coreTag" class="pill-tag">CyberSec Core</span>
         <span id="modeBadge" class="pill-credit">CHẶN · CLOUD</span>
-        <select id="versionSelect" class="ver-select" title="Chọn phiên bản dùng">
+        <select id="versionSelect" class="ver-select" aria-label="Phiên bản">
           <option value="1.4.0">v1.4.0 · Stable</option>
           <option value="1.3.0">v1.3.0 · CyberSec</option>
           <option value="1.2.0">v1.2.0 · Lab</option>
@@ -1095,35 +930,12 @@
     <div id="chatArea" class="chat-area"></div>
 
     <div class="composer-wrap">
-      <div class="composer" id="dropZone">
-        <!-- #432 File upload -->
-        <div class="ux u432" id="u432Drop">
-          <div class="u432-dz" tabindex="0" role="button" aria-label="Upload a file">
-            <div class="u432-idle">
-              <span class="u432-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9.5 12 4.5l5 5"/><path d="M5 15v2.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
-              <b>Kéo thả hoặc chọn ảnh</b><b aria-hidden="true">Thả để tải ảnh lên</b>
-              <small><button type="button" class="u432-br" tabindex="-1">chọn tệp</button> · tối đa 10 MB</small>
-            </div>
-            <div class="u432-up" aria-hidden="true">
-              <div class="u432-st">
-                <svg class="u432-ring" viewBox="0 0 100 100"><circle class="tk" cx="50" cy="50" r="46"/><circle class="pg" cx="50" cy="50" r="46"/></svg>
-                <svg class="u432-doc" viewBox="0 0 50 62"><path class="pp" d="M6 1h26l15 15v39a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6z"/><path class="fd" d="M32 1v10a5 5 0 0 0 5 5h10z"/><rect class="ln" x="9" y="22" width="24" height="3" rx="1.5"/><rect class="ln" x="9" y="29" width="30" height="3" rx="1.5"/><rect class="tg" x="-4" y="40" width="28" height="14" rx="3.5"/><text x="10" y="50" text-anchor="middle">IMG</text></svg>
-                <span class="u432-ok"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-              </div>
-              <p class="u432-nm"></p>
-            </div>
-            <input class="u432-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
-          </div>
-          <p class="u432-live" role="status"></p>
-        </div>
-
+      <div class="composer-inner">
         <div id="previewBar" class="preview-bar">
           <img id="previewImg" alt="Ảnh xem trước" />
           <span id="previewName" style="font-size:11.5px;color:#cbd5e1;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
           <button id="removeImgBtn" class="btn-sm" type="button">Xóa</button>
         </div>
-
-        <textarea id="msgInput" placeholder="Nhập yêu cầu kỹ thuật, mã nguồn hoặc câu hỏi..."></textarea>
 
         <div id="paramsPanel" class="params-panel">
           <label>Temp: <input id="tempInput" type="number" step="0.1" min="0" max="2" value="0.7" /></label>
@@ -1132,143 +944,72 @@
           <button id="syncLmModelsBtn" class="btn-sm" type="button">Nạp model LM Studio</button>
         </div>
 
-        <div class="toolbar">
-          <div class="tool-left">
-            <input id="fileInput" type="file" accept="image/*" hidden />
-            <button id="attachBtn" class="tool-btn" type="button" title="Đính kèm ảnh">
-              <svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              <span>Ảnh</span>
-            </button>
-            <button id="searchBtn" class="tool-btn" type="button" title="Chế độ Agent">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-              <span id="searchLabel">Agent</span>
-            </button>
-            <button id="paramsBtn" class="tool-btn" type="button" title="Tham số">
-              <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
-              <span>Tham số</span>
-            </button>
-
-            <!-- Compact #084 Voice-reactive dot loader -->
-            <div class="ux u084" data-s="idle" aria-label="Voice dot loader">
-              <span class="u084-lab" aria-live="polite">Idle</span>
-              <div class="u084-dots" aria-hidden="true">
-                <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i>
-              </div>
-              <p class="u084-say dim" aria-live="polite"></p>
-              <button class="u084-mic" type="button" aria-label="Hold to talk" title="Giữ để nói">
-                <svg viewBox="0 0 28 28" aria-hidden="true">
-                  <rect x="10" y="4" width="8" height="13" rx="4"/>
-                  <path d="M6.5 13.5a7.5 7.5 0 0 0 15 0M14 21v3"/>
-                </svg>
+        <!-- Lucian UX/UI Prompt #452 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#452 -->
+        <div class="ux u452" id="promptBox452">
+          <div class="u452-box">
+            <i class="u452-glow" aria-hidden="true"></i>
+            <textarea class="u452-ta" rows="1" aria-label="Prompt" placeholder="Nhập yêu cầu kỹ thuật, mã nguồn hoặc câu hỏi..." spellcheck="false"></textarea>
+            <div class="u452-bar">
+              <input id="fileInput" type="file" accept="image/*" hidden />
+              <button type="button" class="u452-add" id="attachBtn" aria-label="Đính kèm ảnh" title="Đính kèm ảnh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button type="button" class="u452-md" id="modelCycleBtn" aria-label="Model">
+                <span class="u452-mv"><b>Cyber Router</b></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+              </button>
+              <button type="button" class="u452-tool" id="searchBtn" aria-pressed="false" title="Chế độ Agent">
+                <span id="searchLabel">Agent</span>
+              </button>
+              <button type="button" class="u452-tool" id="paramsBtn" aria-expanded="false" title="Tham số">
+                <span>Tham số</span>
+              </button>
+              <button type="button" class="u452-send" aria-label="Gửi" aria-disabled="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.5M6 11l6-6 6 6"/></svg>
+                <i class="u452-sq" aria-hidden="true"></i>
               </button>
             </div>
-
-            <button id="stopBtn" class="stop-btn" type="button" style="display:none">■ Dừng</button>
           </div>
-
-          <button id="sendBtn" class="send-btn" type="button" disabled title="Gửi">↑</button>
+          <p class="u452-live" role="status"></p>
         </div>
+
+        <div class="composer-note" id="composerNote">Shift + Enter xuống dòng · Chế độ Chặn (Cloud API)</div>
       </div>
-      <div class="composer-note" id="composerNote">Shift + Enter xuống dòng · Chế độ Chặn (Cloud API)</div>
     </div>
   </div>
 
-  <!-- Login Only Gate -->
+  <!-- Auth Gate -->
   <div id="authGate" class="auth-gate">
     <div class="auth-gate-card">
-      <div class="auth-gate-head">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073z"/>
-        </svg>
-        <div>
-          <h2 style="font-size:16px;font-weight:700;">Đăng nhập</h2>
-          <div id="gateSubtitle" style="font-size:11.5px;color:#9ca3af;">Dùng tài khoản do Admin cấp</div>
-        </div>
-      </div>
-
+      <h2 style="font-size:16px;font-weight:700;">Đăng nhập</h2>
+      <div id="gateSubtitle" style="font-size:11.5px;color:#9ca3af;">Dùng tài khoản do Admin cấp</div>
       <input id="gateEmail" type="email" placeholder="Gmail" autocomplete="username" />
-      <div class="pass-wrap" style="min-width:0;">
-        <input id="gatePass" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
-        <button id="gatePassEyeBtn" class="pass-eye-toggle" type="button" title="Xem / Ẩn mật khẩu" aria-label="Xem / Ẩn mật khẩu"></button>
-      </div>
+      <input id="gatePass" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
       <div id="gateErr" style="color:#f87171;font-size:11.5px;min-height:15px;"></div>
-
       <button id="gateSubmitBtn" class="btn-new" type="button" style="justify-content:center;padding:9px 12px;">Đăng nhập</button>
     </div>
   </div>
 
-  <!-- #436 Delete confirmation -->
-  <div class="ux u436" id="u436Dialog" role="dialog" aria-modal="true" aria-labelledby="u436Title">
-    <div class="u436-card">
-      <div class="u436-st" aria-hidden="true">
-        <div class="u436-sheet"></div>
-        <svg class="u436-bin" viewBox="0 0 64 72">
-          <path fill="#343a4d" d="M14 22h36l-3 42a5 5 0 0 1-5 4H22a5 5 0 0 1-5-4L14 22z"/>
-          <g class="u436-lid">
-            <rect x="10" y="14" width="44" height="6" rx="3" fill="#ff7d8c"/>
-            <path d="M26 14v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="#ff7d8c" stroke-width="3"/>
-          </g>
-        </svg>
-      </div>
-      <h3 class="u436-title" id="u436Title">Xác nhận xóa</h3>
-      <p class="u436-desc" id="u436Desc">Hành động này không thể hoàn tác.</p>
-      <div class="u436-kb">Nhấn Delete để xóa · Esc để hủy</div>
-      <div class="u436-acts">
-        <button type="button" class="u436-btn" id="u436Cancel">Hủy</button>
-        <button type="button" class="u436-btn is-del" id="u436Confirm">Xóa</button>
-      </div>
-      <p class="u436-live" role="status"></p>
-    </div>
-  </div>
-
-  <!-- Admin Account Management Modal -->
+  <!-- Admin Modal -->
   <div id="adminModal" class="modal-backdrop">
     <div class="modal modal-wide">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <h3 style="font-size:14.5px">Quản trị tài khoản, Tên & Mật khẩu</h3>
+        <h3 style="font-size:14.5px">Quản trị tài khoản</h3>
         <span style="font-size:10.5px;color:#fca5a5;background:#221216;border:1px solid #4c1d24;padding:2px 7px;border-radius:6px;">ADMIN</span>
       </div>
-
       <div class="admin-create-box">
-        <div style="font-size:11.5px;font-weight:600;color:#e5e7eb;">Tạo tài khoản & gửi cấp quyền đăng nhập</div>
         <div class="admin-create-grid">
           <input id="newAccEmailInput" type="email" placeholder="Gmail mới" />
           <input id="newAccNameInput" type="text" placeholder="Tên hiển thị" />
-          <div class="pass-wrap">
-            <input id="newAccPassInput" type="password" placeholder="Mật khẩu (≥ 4 ký tự)" />
-            <button id="newAccPassEyeBtn" class="pass-eye-toggle" type="button" title="Xem / Ẩn mật khẩu" aria-label="Xem / Ẩn mật khẩu"></button>
-          </div>
-          <button id="createAccBtn" class="btn-new" type="button" style="padding:6px 10px;flex:0;white-space:nowrap;">Gửi tạo</button>
+          <input id="newAccPassInput" type="password" placeholder="Mật khẩu (≥ 4 ký tự)" />
+          <button id="createAccBtn" class="btn-new" type="button" style="padding:6px 10px;">Tạo</button>
         </div>
         <div id="createAccErr" style="font-size:11px;color:#f87171;min-height:13px;"></div>
       </div>
-
       <div id="adminAccountList" class="admin-list"></div>
       <div id="adminStatusMsg" style="font-size:11.5px;color:#7EE8C0;min-height:15px;"></div>
       <div class="modal-actions">
         <button id="adminCloseBtn" class="btn-sm" type="button">Đóng</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin Edit Account / Password Sub-Modal -->
-  <div id="changePassModal" class="modal-backdrop" style="z-index:70;">
-    <div class="modal">
-      <h3 style="font-size:14.5px">Sửa tên & Đổi mật khẩu</h3>
-      <div id="changePassTargetLabel" style="font-size:11.5px;color:#fca5a5;"></div>
-      <input id="editAccNameInput" type="text" placeholder="Tên hiển thị" />
-      <div class="pass-wrap" style="min-width:0;">
-        <input id="newPassInput" type="password" placeholder="Mật khẩu mới (≥ 4 ký tự)" />
-        <button id="newPassEyeBtn" class="pass-eye-toggle" type="button" title="Xem / Ẩn mật khẩu" aria-label="Xem / Ẩn mật khẩu"></button>
-      </div>
-      <div class="pass-wrap" style="min-width:0;">
-        <input id="confirmNewPassInput" type="password" placeholder="Nhập lại mật khẩu mới" />
-        <button id="confirmNewPassEyeBtn" class="pass-eye-toggle" type="button" title="Xem / Ẩn mật khẩu" aria-label="Xem / Ẩn mật khẩu"></button>
-      </div>
-      <div id="changePassErr" style="color:#f87171;font-size:11.5px"></div>
-      <div class="modal-actions">
-        <button id="changePassCancelBtn" class="btn-sm" type="button">Hủy</button>
-        <button id="changePassSaveBtn" class="btn-new" type="button" style="padding:6px 11px">Lưu</button>
       </div>
     </div>
   </div>
@@ -1281,21 +1022,21 @@
     ].join("\n");
 
     const BLOCKED_CLOUD_MODELS = [
-      { id: "openrouter/free", label: "Cyber Router (Free)" },
+      { id: "openrouter/free", label: "Cyber Router" },
       { id: "nvidia/nemotron-3.5-lightning:free", label: "Nemotron 3.5 Lightning" },
       { id: "nvidia/nemotron-3-ultra-550b-a55b:free", label: "Nemotron 3 Ultra 550B" },
       { id: "nvidia/nemotron-3.5-super-vl:free", label: "Nemotron 3.5 Super VL" },
-      { id: "google/gemma-4-31b-it:free", label: "Gemma 4 31B Free" }
+      { id: "google/gemma-4-31b-it:free", label: "Gemma 4 31B" }
     ];
 
     let scriptLocalModels = [
-      { id: "local-model", label: "LM Studio Active Model" },
-      { id: "qwen2.5-vl-7b-instruct", label: "Qwen2.5-VL-7B-Instruct" },
-      { id: "qwen2.5-coder-7b-instruct", label: "Qwen2.5-Coder-7B-Instruct" }
+      { id: "local-model", label: "LM Studio Active" },
+      { id: "qwen2.5-vl-7b-instruct", label: "Qwen2.5-VL-7B" },
+      { id: "qwen2.5-coder-7b-instruct", label: "Qwen2.5-Coder-7B" }
     ];
 
     const BUILTIN_ACCOUNTS = {
-      "o(n)@gmail.com": { name: "Admin Root", password: "115070", isAdmin: true, roleLabel: "Admin", protectedRoot: true }
+      "o(n)@gmail.com": { name: "Admin Root", password: "115070", isAdmin: true, protectedRoot: true }
     };
     const USERS_STORAGE_KEY = "wg_registered_accounts_v2";
     const DELETED_BUILTIN_KEY = "wg_deleted_builtin_v1";
@@ -1308,30 +1049,25 @@
     let currentUser = localStorage.getItem("wg_user") || "";
     let isAdmin = localStorage.getItem("wg_admin") === "1";
     let selectedVersion = localStorage.getItem(SELECTED_VERSION_KEY) || "1.4.0";
-    let apiMode = localStorage.getItem(API_MODE_KEY) || "blocked"; // "script" (LM Studio) | "blocked" (Cloud Worker)
+    let apiMode = localStorage.getItem(API_MODE_KEY) || "blocked";
+    let modelIndex = 0;
     let sessions = [];
     let activeSessionId = "";
     let attachedImageBase64 = "";
     let attachedImageName = "";
     let useSearch = false;
     let isSending = false;
+    let thinkStartMs = 0;
     let activeAbortController = null;
-    let changePassTargetKey = "";
-    const revealedAccounts = new Set();
 
     const sidebar = document.getElementById("sidebar");
     const sidebarBackdrop = document.getElementById("sidebarBackdrop");
     const chatArea = document.getElementById("chatArea");
-    const msgInput = document.getElementById("msgInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const stopBtn = document.getElementById("stopBtn");
-    const modelSelect = document.getElementById("modelSelect");
     const versionSelect = document.getElementById("versionSelect");
     const historyList = document.getElementById("historyList");
     const previewBar = document.getElementById("previewBar");
     const previewImg = document.getElementById("previewImg");
     const previewName = document.getElementById("previewName");
-    const u432Drop = document.getElementById("u432Drop");
     const authGate = document.getElementById("authGate");
     const gateSubtitle = document.getElementById("gateSubtitle");
     const paramsPanel = document.getElementById("paramsPanel");
@@ -1342,6 +1078,15 @@
     const composerNote = document.getElementById("composerNote");
     const lmStudioUrlInput = document.getElementById("lmStudioUrlInput");
 
+    const u452Root = document.getElementById("promptBox452");
+    const u452Box = u452Root.querySelector(".u452-box");
+    const msgInput = u452Root.querySelector(".u452-ta");
+    const sendBtn = u452Root.querySelector(".u452-send");
+    const modelCycleBtn = document.getElementById("modelCycleBtn");
+    const modelMv = modelCycleBtn.querySelector(".u452-mv");
+    const u452Live = u452Root.querySelector(".u452-live");
+    const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     const savedLmUrl = localStorage.getItem(LM_STUDIO_URL_KEY);
     if (savedLmUrl && lmStudioUrlInput) lmStudioUrlInput.value = savedLmUrl;
     if (lmStudioUrlInput) {
@@ -1350,18 +1095,52 @@
       });
     }
 
-    function populateModelSelect() {
-      const prev = modelSelect.value;
-      const list = apiMode === "script" ? scriptLocalModels : BLOCKED_CLOUD_MODELS;
-      modelSelect.innerHTML = "";
-      list.forEach((m) => {
-        const opt = document.createElement("option");
-        opt.value = m.id;
-        opt.textContent = m.label;
-        modelSelect.appendChild(opt);
-      });
-      if (list.some((m) => m.id === prev)) modelSelect.value = prev;
+    function getCurrentModelList() {
+      return apiMode === "script" ? scriptLocalModels : BLOCKED_CLOUD_MODELS;
     }
+
+    function getSelectedModelObj() {
+      const list = getCurrentModelList();
+      if (!list.length) return { id: "local-model", label: "LM Studio Active" };
+      modelIndex = ((modelIndex % list.length) + list.length) % list.length;
+      return list[modelIndex];
+    }
+
+    function fitModelLabel(bEl) {
+      const target = bEl || modelMv.querySelector("b:not(.is-out)");
+      if (target && target.offsetWidth) {
+        modelMv.style.width = target.offsetWidth + "px";
+      }
+    }
+
+    function syncModelPill(animate) {
+      const m = getSelectedModelObj();
+      modelCycleBtn.setAttribute("aria-label", "Model: " + m.label);
+      if (!animate || rm) {
+        modelMv.innerHTML = `<b>${escapeHtml(m.label)}</b>`;
+        fitModelLabel();
+        return;
+      }
+      const old = modelMv.querySelector("b:not(.is-out)");
+      const nb = document.createElement("b");
+      nb.textContent = m.label;
+      nb.className = "is-in";
+      modelMv.appendChild(nb);
+      fitModelLabel(nb);
+      void nb.offsetWidth;
+      nb.className = "";
+      if (old) {
+        old.className = "is-out";
+        setTimeout(() => old.remove(), 500);
+      }
+    }
+
+    modelCycleBtn.addEventListener("click", () => {
+      const list = getCurrentModelList();
+      if (!list.length) return;
+      modelIndex = (modelIndex + 1) % list.length;
+      syncModelPill(true);
+    });
 
     async function fetchLmStudioModels(silent = false) {
       const chatEndpoint = (lmStudioUrlInput?.value || "http://localhost:1234/v1/chat/completions").trim();
@@ -1373,14 +1152,13 @@
         const items = Array.isArray(data?.data) ? data.data : [];
         if (items.length) {
           scriptLocalModels = items.map((x) => ({ id: x.id, label: x.id }));
-          if (apiMode === "script") populateModelSelect();
+          modelIndex = 0;
+          if (apiMode === "script") syncModelPill(false);
         }
+        if (!silent) modeBadge.textContent = `SCRIPT · ${items.length || 1} MODEL`;
+      } catch (_) {
         if (!silent) {
-          modeBadge.textContent = `SCRIPT · ${items.length || 1} MODEL`;
-        }
-      } catch (e) {
-        if (!silent) {
-          alert("Không đọc được danh sách model từ LM Studio (" + modelsEndpoint + "). Hãy kiểm tra Server đang Running và đã bật Enable CORS.");
+          alert("Không đọc được model từ LM Studio. Kiểm tra Server đang Running và bật Enable CORS.");
         }
       }
     }
@@ -1388,6 +1166,7 @@
     function setApiMode(newMode) {
       apiMode = newMode === "script" ? "script" : "blocked";
       localStorage.setItem(API_MODE_KEY, apiMode);
+      modelIndex = 0;
       const isScript = apiMode === "script";
 
       modeScriptBtn.classList.toggle("active", isScript);
@@ -1406,7 +1185,7 @@
         composerNote.textContent = "Shift + Enter xuống dòng · Chế độ Chặn (Cloud API giới hạn token)";
       }
 
-      populateModelSelect();
+      syncModelPill(false);
       renderMessages();
     }
 
@@ -1414,8 +1193,9 @@
     modeBlockedBtn.addEventListener("click", () => setApiMode("blocked"));
     document.getElementById("syncLmModelsBtn").addEventListener("click", () => fetchLmStudioModels(false));
 
-    const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-    const EYE_CLOSED_SVG = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.4 0 10 8 10 8a18.5 18.5 0 0 1-3.2 4.3"/><path d="M6.6 6.6A18.3 18.3 0 0 0 2 12s3.6 7 10 7a10.6 10.6 0 0 0 4.2-.8"/></svg>';
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
 
     function formatOutOfTokenMessage(rawText) {
       const txt = String(rawText || "");
@@ -1448,21 +1228,6 @@
       return isOutOfTokenText(text) ? formatOutOfTokenMessage(text) : text;
     }
 
-    function bindPasswordEyeToggle(btnId, inputEl) {
-      const btn = document.getElementById(btnId);
-      if (!btn || !inputEl) return;
-      function syncIcon() {
-        const isText = inputEl.type === "text";
-        btn.innerHTML = isText ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
-      }
-      syncIcon();
-      btn.addEventListener("click", () => {
-        inputEl.type = inputEl.type === "password" ? "text" : "password";
-        syncIcon();
-      });
-      return syncIcon;
-    }
-
     function openMobileDrawer() {
       sidebar.classList.add("open");
       sidebarBackdrop.classList.add("show");
@@ -1477,154 +1242,75 @@
     };
     sidebarBackdrop.onclick = closeMobileDrawer;
 
-    function syncVersionLabels() {
-      versionSelect.value = selectedVersion;
-      const updStatus = document.getElementById("u408UpdateStatus");
-      if (updStatus && updStatus.dataset.busy !== "1") {
-        updStatus.textContent = "v" + selectedVersion;
-      }
-    }
-
+    versionSelect.value = selectedVersion;
     versionSelect.onchange = () => {
       selectedVersion = versionSelect.value;
       localStorage.setItem(SELECTED_VERSION_KEY, selectedVersion);
-      syncVersionLabels();
     };
 
-    function normalizeAccountKey(id) {
-      return (id || "").trim().toLowerCase();
-    }
-
-    function getAccountStoreKey(id) {
-      return "wg_account_data_" + encodeURIComponent(normalizeAccountKey(id) || "locked");
-    }
-
+    function normalizeAccountKey(id) { return (id || "").trim().toLowerCase(); }
+    function getAccountStoreKey(id) { return "wg_account_data_" + encodeURIComponent(normalizeAccountKey(id) || "locked"); }
     function getDeletedBuiltins() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(DELETED_BUILTIN_KEY) || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
+      try { const a = JSON.parse(localStorage.getItem(DELETED_BUILTIN_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; }
     }
-
-    function saveDeletedBuiltins(arr) {
-      localStorage.setItem(DELETED_BUILTIN_KEY, JSON.stringify(arr));
-    }
-
+    function saveDeletedBuiltins(a) { localStorage.setItem(DELETED_BUILTIN_KEY, JSON.stringify(a)); }
     function getRevokedAccounts() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(REVOKED_ACCOUNTS_KEY) || "[]");
-        return Array.isArray(arr) ? arr.map(normalizeAccountKey) : [];
-      } catch (_) {
-        return [];
-      }
+      try { const a = JSON.parse(localStorage.getItem(REVOKED_ACCOUNTS_KEY) || "[]"); return Array.isArray(a) ? a.map(normalizeAccountKey) : []; } catch (_) { return []; }
     }
-
     function setAccountRevoked(key, revoked) {
       const lower = normalizeAccountKey(key);
-      const set = new Set(getRevokedAccounts());
-      if (revoked) set.add(lower);
-      else set.delete(lower);
-      localStorage.setItem(REVOKED_ACCOUNTS_KEY, JSON.stringify(Array.from(set)));
+      const s = new Set(getRevokedAccounts());
+      if (revoked) s.add(lower); else s.delete(lower);
+      localStorage.setItem(REVOKED_ACCOUNTS_KEY, JSON.stringify(Array.from(s)));
     }
-
-    function isAccountBlocked(key) {
-      const lower = normalizeAccountKey(key);
-      if (!lower) return true;
-      if (getRevokedAccounts().includes(lower)) return true;
-      const map = getAllAccountsMap();
-      return !map[lower];
-    }
-
     function getAllAccountsMap() {
       let custom = {};
-      try {
-        custom = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "{}");
-      } catch (_) {
-        custom = {};
-      }
+      try { custom = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "{}"); } catch (_) { custom = {}; }
       const deletedBuiltins = new Set(getDeletedBuiltins());
       const revokedSet = new Set(getRevokedAccounts());
       const merged = {};
-
       Object.keys(BUILTIN_ACCOUNTS).forEach((k) => {
-        if (!deletedBuiltins.has(k) && !revokedSet.has(k)) {
-          merged[k] = {
-            ...BUILTIN_ACCOUNTS[k],
-            displayName: k,
-            isBuiltin: true
-          };
-        }
+        if (!deletedBuiltins.has(k) && !revokedSet.has(k)) merged[k] = { ...BUILTIN_ACCOUNTS[k], displayName: k };
       });
-
       Object.keys(custom).forEach((k) => {
         const lower = normalizeAccountKey(k);
         if (deletedBuiltins.has(lower) || revokedSet.has(lower)) return;
-        merged[lower] = {
-          ...(merged[lower] || {}),
-          ...custom[k],
-          displayName: custom[k].displayName || k,
-          name: custom[k].name || (merged[lower] && merged[lower].name) || k.split("@")[0]
-        };
+        merged[lower] = { ...(merged[lower] || {}), ...custom[k], displayName: custom[k].displayName || k };
       });
-
       return merged;
     }
-
+    function isAccountBlocked(key) {
+      const lower = normalizeAccountKey(key);
+      if (!lower || getRevokedAccounts().includes(lower)) return true;
+      return !getAllAccountsMap()[lower];
+    }
     function upsertAccountRecord(key, patch) {
       const lower = normalizeAccountKey(key);
       setAccountRevoked(lower, false);
       let custom = {};
-      try {
-        custom = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "{}");
-      } catch (_) {
-        custom = {};
-      }
+      try { custom = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "{}"); } catch (_) { custom = {}; }
       const existing = getAllAccountsMap()[lower] || {};
-      custom[lower] = {
-        displayName: existing.displayName || lower,
-        name: existing.name || lower.split("@")[0],
-        password: existing.password || "",
-        isAdmin: Boolean(existing.isAdmin),
-        roleLabel: existing.roleLabel || (existing.isAdmin ? "Admin" : "Thành viên"),
-        protectedRoot: Boolean(existing.protectedRoot),
-        ...patch
-      };
+      custom[lower] = { displayName: existing.displayName || lower, name: existing.name || lower.split("@")[0], password: existing.password || "", isAdmin: Boolean(existing.isAdmin), ...patch };
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(custom));
     }
-
     function deleteAccountRecord(key) {
       const lower = normalizeAccountKey(key);
       setAccountRevoked(lower, true);
-
       let custom = {};
-      try {
-        custom = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "{}");
-      } catch (_) {
-        custom = {};
-      }
+      try { custom = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "{}"); } catch (_) { custom = {}; }
       delete custom[lower];
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(custom));
-
       if (BUILTIN_ACCOUNTS[lower]) {
-        const deleted = new Set(getDeletedBuiltins());
-        deleted.add(lower);
-        saveDeletedBuiltins(Array.from(deleted));
+        const d = new Set(getDeletedBuiltins());
+        d.add(lower);
+        saveDeletedBuiltins(Array.from(d));
       }
-
-      revealedAccounts.delete(lower);
       localStorage.removeItem(getAccountStoreKey(lower));
-
-      if (normalizeAccountKey(currentUser) === lower) {
-        forceBlockCurrentUser("Tài khoản này đã bị xóa và chặn quyền sử dụng.");
-      }
+      if (normalizeAccountKey(currentUser) === lower) forceBlockCurrentUser("Tài khoản đã bị xóa.");
     }
 
     function forceBlockCurrentUser(reasonText) {
-      if (isSending && activeAbortController) {
-        try { activeAbortController.abort(); } catch (_) {}
-      }
+      if (isSending && activeAbortController) { try { activeAbortController.abort(); } catch (_) {} }
       isSending = false;
       activeAbortController = null;
       authToken = "";
@@ -1632,8 +1318,6 @@
       isAdmin = false;
       sessions = [];
       activeSessionId = "";
-      attachedImageBase64 = "";
-      attachedImageName = "";
       msgInput.value = "";
       setAttachedImage("", "");
       closeMobileDrawer();
@@ -1650,7 +1334,7 @@
     function enforceActiveSessionAccess() {
       if (!currentUser) return true;
       if (isAccountBlocked(currentUser)) {
-        forceBlockCurrentUser("Tài khoản đã bị xóa — quyền truy cập đã bị chặn ngay lập tức.");
+        forceBlockCurrentUser("Tài khoản đã bị xóa — quyền truy cập đã bị chặn.");
         return false;
       }
       return true;
@@ -1663,55 +1347,78 @@
         authToken = "";
         isAdmin = false;
       } else {
-        const lower = normalizeAccountKey(currentUser);
-        isAdmin = Boolean(getAllAccountsMap()[lower]?.isAdmin);
+        isAdmin = Boolean(getAllAccountsMap()[normalizeAccountKey(currentUser)]?.isAdmin);
       }
     }
 
     function loadAccountData(id) {
-      if (!id || isAccountBlocked(id)) {
-        sessions = [];
-        activeSessionId = "";
-        return;
-      }
-      const key = getAccountStoreKey(id);
+      if (!id || isAccountBlocked(id)) { sessions = []; activeSessionId = ""; return; }
       let parsed = null;
-      try {
-        parsed = JSON.parse(localStorage.getItem(key) || "null");
-      } catch (_) {
-        parsed = null;
-      }
+      try { parsed = JSON.parse(localStorage.getItem(getAccountStoreKey(id)) || "null"); } catch (_) { parsed = null; }
       sessions = Array.isArray(parsed?.sessions) ? parsed.sessions : [];
       activeSessionId = parsed?.activeSessionId || "";
       ensureSession();
     }
 
+    /* #452 Grow, Fly, Bump & Sync */
+    const LH = 24, MAX_H = 4 * 24;
+    let readyState = false;
+
+    function growInput() {
+      const h0 = msgInput.offsetHeight;
+      msgInput.style.transition = "none";
+      msgInput.style.height = "0px";
+      const sh = msgInput.scrollHeight;
+      const h = Math.max(LH, Math.min(MAX_H, sh));
+      msgInput.style.height = h0 + "px";
+      void msgInput.offsetHeight;
+      msgInput.style.transition = "";
+      msgInput.style.height = h + "px";
+      msgInput.style.overflowY = sh > MAX_H ? "auto" : "hidden";
+    }
+
+    function bumpSend(k) {
+      if (rm || !sendBtn.animate) return;
+      sendBtn.animate(
+        [{ transform: "scale(1)" }, { transform: `scale(${k})`, offset: .35 }, { transform: "scale(1.06)", offset: .7 }, { transform: "scale(1)" }],
+        { duration: 460, easing: "ease-out" }
+      );
+    }
+
+    function flyTextUp(text) {
+      if (rm || !text) return;
+      const f = document.createElement("div");
+      f.className = "u452-fly";
+      f.textContent = text;
+      f.style.left = (u452Box.offsetLeft + msgInput.offsetLeft) + "px";
+      f.style.top = (u452Box.offsetTop + msgInput.offsetTop) + "px";
+      f.style.width = msgInput.clientWidth + "px";
+      u452Root.appendChild(f);
+      const anim = f.animate(
+        [{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-22px) scale(.97)", filter: "blur(3px)" }],
+        { duration: 420, easing: "cubic-bezier(.3,.6,.3,1)", fill: "forwards" }
+      );
+      anim.onfinish = () => f.remove();
+    }
+
     function updateSendState() {
       if (currentUser && isAccountBlocked(currentUser)) {
-        forceBlockCurrentUser("Tài khoản đã bị xóa — không còn quyền sử dụng.");
+        forceBlockCurrentUser("Tài khoản đã bị xóa.");
         return;
       }
-      const hasContent = Boolean(msgInput.value.trim() || attachedImageBase64);
-      if (isSending) {
-        sendBtn.disabled = false;
-        sendBtn.classList.add("is-running");
-        sendBtn.textContent = "■";
-        sendBtn.title = "Dừng phản hồi";
-        stopBtn.style.display = "inline-flex";
-      } else {
-        sendBtn.disabled = !hasContent;
-        sendBtn.classList.remove("is-running");
-        sendBtn.textContent = "↑";
-        sendBtn.title = "Gửi";
-        stopBtn.style.display = "none";
-      }
+      const can = Boolean(msgInput.value.trim() || attachedImageBase64);
+      if (can && !readyState && !isSending) bumpSend(.86);
+      readyState = can;
+      u452Root.classList.toggle("is-gen", isSending);
+      sendBtn.setAttribute("aria-disabled", isSending || can ? "false" : "true");
+      sendBtn.setAttribute("aria-label", isSending ? "Dừng phản hồi" : "Gửi");
+      sendBtn.title = isSending ? "Dừng phản hồi" : "Gửi";
+      u452Live.textContent = isSending ? "Đang phản hồi..." : (can ? "Sẵn sàng gửi" : "");
     }
 
     function stopGeneration() {
       if (!isSending) return;
-      if (activeAbortController) {
-        try { activeAbortController.abort(); } catch (_) {}
-      }
+      if (activeAbortController) { try { activeAbortController.abort(); } catch (_) {} }
       isSending = false;
       activeAbortController = null;
       saveState();
@@ -1719,33 +1426,27 @@
       renderMessages();
     }
 
-    stopBtn.addEventListener("click", stopGeneration);
-
     function syncUserUI() {
       const adminPanelBtn = document.getElementById("openAdminPanelBtn");
       const u408Name = document.getElementById("u408Name");
       const u408Email = document.getElementById("u408Email");
       const u408RoleBadge = document.getElementById("u408RoleBadge");
       const loggedIn = Boolean(currentUser) && !isAccountBlocked(currentUser);
-
       authGate.classList.toggle("show", !loggedIn);
 
       if (loggedIn) {
         const acc = getAllAccountsMap()[normalizeAccountKey(currentUser)];
-        const displayName = (acc && acc.name) ? acc.name : "Tài khoản";
-        if (u408Name) u408Name.textContent = displayName;
-        if (u408Email) u408Email.textContent = currentUser;
-        if (u408RoleBadge) u408RoleBadge.textContent = isAdmin ? "ADMIN" : "USER";
+        u408Name.textContent = acc?.name || "Tài khoản";
+        u408Email.textContent = currentUser;
+        u408RoleBadge.textContent = isAdmin ? "ADMIN" : "USER";
         adminPanelBtn.style.display = isAdmin ? "inline-flex" : "none";
       } else {
-        if (u408Name) u408Name.textContent = "Chưa đăng nhập";
-        if (u408Email) u408Email.textContent = "—";
-        if (u408RoleBadge) u408RoleBadge.textContent = "";
+        u408Name.textContent = "Chưa đăng nhập";
+        u408Email.textContent = "—";
+        u408RoleBadge.textContent = "";
         adminPanelBtn.style.display = "none";
         document.getElementById("adminModal").classList.remove("show");
-        document.getElementById("changePassModal").classList.remove("show");
       }
-      syncVersionLabels();
       updateSendState();
     }
 
@@ -1767,10 +1468,7 @@
     function saveState() {
       if (currentUser && !isAccountBlocked(currentUser)) {
         ensureSession();
-        localStorage.setItem(
-          getAccountStoreKey(currentUser),
-          JSON.stringify({ sessions, activeSessionId })
-        );
+        localStorage.setItem(getAccountStoreKey(currentUser), JSON.stringify({ sessions, activeSessionId }));
       }
       localStorage.setItem("wg_token", authToken);
       localStorage.setItem("wg_user", currentUser);
@@ -1795,18 +1493,13 @@
     function renderHistory() {
       historyList.innerHTML = "";
       if (!currentUser || isAccountBlocked(currentUser)) {
-        const empty = document.createElement("div");
-        empty.className = "empty-hist";
-        empty.textContent = "Đăng nhập để xem lịch sử";
-        historyList.appendChild(empty);
+        historyList.innerHTML = '<div class="empty-hist">Đăng nhập để xem lịch sử</div>';
         return;
       }
       const visibleSessions = sessions.filter((s) => s.messages.length > 0 || sessions.length > 1);
       if (!visibleSessions.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty-hist";
-        empty.textContent = "Chưa có cuộc trò chuyện nào";
-        historyList.appendChild(empty);
+        historyList.innerHTML = '<div class="empty-hist">Chưa có cuộc trò chuyện nào</div>';
+        return;
       }
       visibleSessions.forEach((s) => {
         const row = document.createElement("div");
@@ -1831,17 +1524,11 @@
         del.onclick = (e) => {
           e.stopPropagation();
           if (!enforceActiveSessionAccess()) return;
-          openDeleteConfirm({
-            title: "Xóa cuộc trò chuyện",
-            desc: `Xóa "${s.title || "Cuộc trò chuyện"}"?`,
-            onConfirm: () => {
-              sessions = sessions.filter((x) => x.id !== s.id);
-              ensureSession();
-              saveState();
-              renderHistory();
-              renderMessages();
-            },
-          });
+          sessions = sessions.filter((x) => x.id !== s.id);
+          ensureSession();
+          saveState();
+          renderHistory();
+          renderMessages();
         };
         row.appendChild(title);
         row.appendChild(del);
@@ -1849,47 +1536,81 @@
       });
     }
 
-    function renderWelcomeHero() {
-      const hero = document.createElement("div");
-      hero.className = "welcome-hero";
-      const isScript = apiMode === "script";
-      hero.innerHTML = `
-        <div class="welcome-emblem">
-          <svg viewBox="0 0 24 24">
-            <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08-4.778 2.758a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/>
-          </svg>
+    function buildThinkingElement(m, isStreamingThisMsg) {
+      const wrap = document.createElement("div");
+      const done = !isStreamingThisMsg && Boolean(m.thoughtDone);
+      const sec = Math.max(1, Number(m.thoughtSec || 1));
+      const steps = Array.isArray(m.thoughtSteps) && m.thoughtSteps.length
+        ? m.thoughtSteps
+        : [
+            `Chế độ: ${apiMode === "script" ? "Script (LM Studio Local)" : "Chặn (Cloud Worker)"}`,
+            `Model: ${getSelectedModelObj().label}`,
+            "Phân tích ngữ cảnh và sinh phản hồi"
+          ];
+
+      wrap.className = "ux u453" + (done ? " is-done" : "");
+      wrap.innerHTML = `
+        <div class="u453-w">
+          <button type="button" class="u453-h" aria-expanded="${done ? "false" : "true"}">
+            <span class="u453-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6c.8 5.3 5.1 9.6 10.4 10.4-5.3.8-9.6 5.1-10.4 10.4C11.2 17.1 6.9 12.8 1.6 12 6.9 11.2 11.2 6.9 12 1.6Z"/></svg></span>
+            <span class="u453-tx">
+              <span class="u453-a" ${done ? 'aria-hidden="true"' : ""}>Thinking…</span>
+              <span class="u453-b" ${done ? "" : 'aria-hidden="true"'}>Thought for ${sec}s</span>
+            </span>
+            <svg class="u453-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>
+          </button>
+          <div class="u453-pn">
+            <div class="u453-in">
+              <div class="u453-ls">
+                ${steps.map((st) => `<p class="u453-ln is-on"><span><span>${escapeHtml(st)}</span></span></p>`).join("")}
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="welcome-title">${isScript ? "Chế độ Script · LM Studio Local" : "Chế độ Chặn · WormGPT Cloud"}</div>
-        <div class="welcome-sub">${
-          isScript
-            ? "Chạy trực tiếp qua LM Studio trên máy (http://localhost:1234), không giới hạn token hay số lượt gọi."
-            : "Kết nối Cloudflare Worker API (có giới hạn lượt/token theo key cloud)."
-        }</div>
+        <p class="u453-live" role="status">${done ? `Thought for ${sec} seconds` : "Thinking"}</p>
       `;
-      return hero;
+
+      const btn = wrap.querySelector(".u453-h");
+      const pn = wrap.querySelector(".u453-pn");
+      const pnId = "u453_" + Math.random().toString(36).slice(2, 7);
+      pn.id = pnId;
+      btn.setAttribute("aria-controls", pnId);
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("aria-expanded") !== "true";
+        btn.setAttribute("aria-expanded", next ? "true" : "false");
+      });
+      return wrap;
     }
 
     function renderMessages() {
       chatArea.innerHTML = "";
-      if (!currentUser || isAccountBlocked(currentUser)) {
-        chatArea.appendChild(renderWelcomeHero());
-        return;
-      }
       const s = getActiveSession();
       if (!s.messages.length) {
-        chatArea.appendChild(renderWelcomeHero());
+        const isScript = apiMode === "script";
+        chatArea.innerHTML = `
+          <div class="welcome-hero">
+            <div class="welcome-emblem">
+              <svg viewBox="0 0 24 24"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073z"/></svg>
+            </div>
+            <div class="welcome-title">${isScript ? "Chế độ Script · LM Studio Local" : "Chế độ Chặn · WormGPT Cloud"}</div>
+            <div class="welcome-sub">${isScript ? "Chạy trực tiếp qua LM Studio trên máy (http://localhost:1234), không giới hạn lượt gọi." : "Kết nối Cloudflare Worker API (có giới hạn token theo key cloud)."}</div>
+          </div>
+        `;
         return;
       }
+
       s.messages.forEach((m, idx) => {
         const wrap = document.createElement("div");
         wrap.className = "msg " + (m.role === "user" ? "msg-user" : "msg-ai");
         const bubble = document.createElement("div");
         bubble.className = "bubble";
 
-        const raw = normalizeStreamChunk(m.content || "");
-        const imgMatch = raw.match(/\[\[GENERATED_IMAGE:(data:image\/[^;\]]+;base64,[^\]]+)\]\]/);
-        const cleanText = raw.replace(/\[\[GENERATED_IMAGE:[^\]]+\]\]/g, "").trim();
+        const isStreamingThisMsg = m.role === "assistant" && isSending && idx === s.messages.length - 1;
+        if (m.role === "assistant" && (isStreamingThisMsg || m.thoughtDone)) {
+          bubble.appendChild(buildThinkingElement(m, isStreamingThisMsg));
+        }
 
+        const cleanText = normalizeStreamChunk(m.content || "");
         if (m.image) {
           const im = document.createElement("img");
           im.src = m.image;
@@ -1907,20 +1628,6 @@
             t.style.fontWeight = "600";
           }
           bubble.appendChild(t);
-        } else if (m.role === "assistant" && isSending && idx === s.messages.length - 1) {
-          const t = document.createElement("div");
-          t.textContent = apiMode === "script" ? "LM Studio đang sinh mã..." : "Đang xử lý...";
-          t.style.color = "#9ca3af";
-          bubble.appendChild(t);
-        }
-        if (imgMatch) {
-          const genIm = document.createElement("img");
-          genIm.src = imgMatch[1];
-          genIm.style.maxWidth = "300px";
-          genIm.style.borderRadius = "8px";
-          genIm.style.display = "block";
-          genIm.style.marginTop = "8px";
-          bubble.appendChild(genIm);
         }
 
         const meta = document.createElement("div");
@@ -1928,7 +1635,7 @@
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.textContent = "Sao chép";
-        copyBtn.onclick = () => navigator.clipboard?.writeText(cleanText || raw);
+        copyBtn.onclick = () => navigator.clipboard?.writeText(cleanText);
         meta.appendChild(copyBtn);
 
         if (m.role === "user") {
@@ -1966,15 +1673,8 @@
         messages.push({ role: "user", content: text });
       }
 
-      const payload = {
-        messages,
-        temperature: temp,
-        max_tokens: maxTok,
-        stream: true
-      };
-      if (targetModel && targetModel !== "local-model") {
-        payload.model = targetModel;
-      }
+      const payload = { messages, temperature: temp, max_tokens: maxTok, stream: true };
+      if (targetModel && targetModel !== "local-model") payload.model = targetModel;
 
       const resp = await fetch(endpoint, {
         method: "POST",
@@ -2006,7 +1706,7 @@
 
         for (const line of lines) {
           const trimmed = line.trim();
-          if (!trimmed || !trimmed.startsWith("data:")) continue;
+          if (!trimmed.startsWith("data:")) continue;
           const dataStr = trimmed.slice(5).trim();
           if (dataStr === "[DONE]") continue;
           try {
@@ -2020,12 +1720,6 @@
             }
           } catch (_) {}
         }
-      }
-
-      if (!acc) {
-        s.messages[aiIndex].content = "[LM Studio không trả về nội dung — hãy chắc chắn bạn đã bấm + Load Model]";
-        saveState();
-        renderMessages();
       }
       return s.messages[aiIndex].content;
     }
@@ -2075,33 +1769,41 @@
 
     async function sendPrompt(explicitText = null, explicitImage = null, retryIndex = null) {
       if (!enforceActiveSessionAccess()) return;
-      if (isSending) {
-        stopGeneration();
-        return;
-      }
+      if (isSending) { stopGeneration(); return; }
       const s = getActiveSession();
       const text = (explicitText !== null ? explicitText : msgInput.value).trim();
       const image = explicitImage !== null ? explicitImage : attachedImageBase64;
       if (!text && !image) return;
 
+      if (explicitText === null && text) flyTextUp(text);
+
       isSending = true;
+      thinkStartMs = Date.now();
       activeAbortController = new AbortController();
       updateSendState();
 
       try {
         if (retryIndex === null) {
-          if (s.messages.length === 0) {
-            s.title = (text || "Hình ảnh").slice(0, 28);
-          }
+          if (s.messages.length === 0) s.title = (text || "Hình ảnh").slice(0, 28);
           s.messages.push({ role: "user", content: text, image: image || null });
           if (explicitText === null) {
             msgInput.value = "";
+            growInput();
             setAttachedImage("", "");
-            u432Drop.classList.remove("is-visible");
           }
         }
 
-        const aiMsg = { role: "assistant", content: "" };
+        const aiMsg = {
+          role: "assistant",
+          content: "",
+          thoughtDone: false,
+          thoughtSec: 1,
+          thoughtSteps: [
+            `Chế độ: ${apiMode === "script" ? "Script (LM Studio Local)" : "Chặn (Cloud Worker)"}`,
+            `Model: ${getSelectedModelObj().label}`,
+            "Đang xử lý yêu cầu và sinh câu trả lời"
+          ]
+        };
         s.messages.push(aiMsg);
         saveState();
         renderHistory();
@@ -2113,26 +1815,18 @@
           .filter((x) => x.role === "user" || x.role === "assistant")
           .slice(-40)
           .map((x) => ({ role: x.role, content: x.content || "" }));
-
-        const historyPayload = [
-          { role: "system", content: CYBER_SYSTEM_PROMPT },
-          ...conversationHistory
-        ];
+        const historyPayload = [{ role: "system", content: CYBER_SYSTEM_PROMPT }, ...conversationHistory];
 
         const temp = parseFloat(document.getElementById("tempInput").value) || 0.7;
         const maxTok = parseInt(document.getElementById("tokensInput").value, 10) || 8192;
-        const chosenModel = modelSelect.value;
+        const chosenModel = getSelectedModelObj().id;
 
         if (apiMode === "script") {
           await streamLmStudioLocal(chosenModel, text, image, historyPayload, temp, maxTok, aiIndex, s);
         } else {
-          const candidateModels = [
-            chosenModel,
-            ...BLOCKED_CLOUD_MODELS.map((m) => m.id).filter((id) => id !== chosenModel)
-          ];
+          const candidateModels = [chosenModel, ...BLOCKED_CLOUD_MODELS.map((m) => m.id).filter((id) => id !== chosenModel)];
           for (let i = 0; i < candidateModels.length; i++) {
-            const mId = candidateModels[i];
-            const output = await streamSingleModel(mId, text, image, historyPayload, temp, maxTok, aiIndex, s);
+            const output = await streamSingleModel(candidateModels[i], text, image, historyPayload, temp, maxTok, aiIndex, s);
             if (!looksLikeHardError(output)) break;
             if (i < candidateModels.length - 1) {
               s.messages[aiIndex].content = "";
@@ -2142,44 +1836,55 @@
           }
         }
       } catch (err) {
-        if (!currentUser || isAccountBlocked(currentUser)) {
-          enforceActiveSessionAccess();
-          return;
-        }
+        if (!currentUser || isAccountBlocked(currentUser)) { enforceActiveSessionAccess(); return; }
         const lastMsg = s.messages[s.messages.length - 1];
         if (lastMsg && lastMsg.role === "assistant") {
           if (err && err.name === "AbortError") {
             if (!lastMsg.content) lastMsg.content = "[Đã dừng phản hồi]";
           } else if (apiMode === "script") {
-            lastMsg.content = `[Không kết nối được LM Studio]: ${err.message}\nHãy kiểm tra:\n1. LM Studio đang bật Server (Running) ở http://localhost:1234\n2. Đã bật Enable CORS trong Server Settings\n3. Nếu mở web qua HTTPS (GitHub Pages), trình duyệt có thể chặn gọi HTTP localhost — hãy mở file index.html trực tiếp hoặc bật quyền Insecure content cho trang.`;
+            lastMsg.content = `[Không kết nối được LM Studio]: ${err.message}\nKiểm tra Server đang Running ở http://localhost:1234 và đã bật Enable CORS.`;
           } else {
             lastMsg.content = normalizeStreamChunk(`[Lỗi kết nối backend]: ${err.message}`);
           }
         }
-        saveState();
-        renderMessages();
       } finally {
+        const lastMsg = s.messages[s.messages.length - 1];
+        if (lastMsg && lastMsg.role === "assistant") {
+          lastMsg.thoughtDone = true;
+          lastMsg.thoughtSec = Math.max(1, Math.round((Date.now() - thinkStartMs) / 1000));
+        }
         if (currentUser && !isAccountBlocked(currentUser)) {
           isSending = false;
           activeAbortController = null;
+          saveState();
           updateSendState();
+          renderMessages();
+          u452Live.textContent = "Đã hoàn tất phản hồi";
         }
       }
     }
 
     msgInput.addEventListener("input", () => {
       if (!enforceActiveSessionAccess()) return;
+      growInput();
       updateSendState();
     });
     msgInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
-        if (!sendBtn.disabled) sendPrompt();
+        if (isSending) stopGeneration();
+        else if (!sendBtn.disabled) sendPrompt();
+      } else if (e.key === "Escape" && isSending) {
+        e.preventDefault();
+        stopGeneration();
       }
     });
     sendBtn.addEventListener("click", () => {
       if (isSending) stopGeneration();
       else if (!sendBtn.disabled) sendPrompt();
+    });
+    u452Box.addEventListener("mousedown", (e) => {
+      if (e.target === u452Box) { e.preventDefault(); msgInput.focus({ preventScroll: true }); }
     });
 
     document.getElementById("newChatBtn").onclick = () => {
@@ -2193,69 +1898,13 @@
       closeMobileDrawer();
     };
 
-    let pendingDeleteAction = null;
-    const u436Dialog = document.getElementById("u436Dialog");
-    const u436Title = document.getElementById("u436Title");
-    const u436Desc = document.getElementById("u436Desc");
-    const u436Cancel = document.getElementById("u436Cancel");
-    const u436Confirm = document.getElementById("u436Confirm");
-    const u436Live = u436Dialog.querySelector(".u436-live");
-    let u436Busy = false;
-
-    function openDeleteConfirm({ title, desc, onConfirm }) {
-      if (u436Busy) return;
-      pendingDeleteAction = onConfirm;
-      u436Title.textContent = title || "Xác nhận xóa";
-      u436Desc.textContent = desc || "Hành động này không thể hoàn tác.";
-      u436Dialog.classList.remove("is-del");
-      u436Dialog.classList.add("is-open");
-      u436Live.textContent = u436Title.textContent;
-      u436Confirm.focus();
-    }
-
-    function closeDeleteConfirm() {
-      if (u436Busy) return;
-      pendingDeleteAction = null;
-      u436Dialog.classList.remove("is-open", "is-del");
-    }
-
-    function triggerDeleteConfirm() {
-      if (u436Busy || !u436Dialog.classList.contains("is-open")) return;
-      u436Busy = true;
-      u436Dialog.classList.add("is-del");
-      u436Live.textContent = "Đang xóa";
-      const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setTimeout(() => {
-        const fn = pendingDeleteAction;
-        pendingDeleteAction = null;
-        u436Dialog.classList.remove("is-open", "is-del");
-        u436Busy = false;
-        if (typeof fn === "function") fn();
-      }, rm ? 50 : 620);
-    }
-
-    u436Cancel.addEventListener("click", closeDeleteConfirm);
-    u436Confirm.addEventListener("click", triggerDeleteConfirm);
-    u436Dialog.addEventListener("click", (e) => { if (e.target === u436Dialog) closeDeleteConfirm(); });
-    document.addEventListener("keydown", (e) => {
-      if (!u436Dialog.classList.contains("is-open")) return;
-      if (e.key === "Escape") { e.preventDefault(); closeDeleteConfirm(); }
-      else if (e.key === "Delete") { e.preventDefault(); triggerDeleteConfirm(); }
-    });
-
     document.getElementById("clearAllBtn").onclick = () => {
       if (!enforceActiveSessionAccess()) return;
-      openDeleteConfirm({
-        title: "Xóa toàn bộ lịch sử",
-        desc: "Xóa tất cả cuộc trò chuyện đã lưu?",
-        onConfirm: () => {
-          sessions = [];
-          ensureSession();
-          saveState();
-          renderHistory();
-          renderMessages();
-        },
-      });
+      sessions = [];
+      ensureSession();
+      saveState();
+      renderHistory();
+      renderMessages();
     };
 
     document.getElementById("exportBtn").onclick = () => {
@@ -2272,189 +1921,17 @@
     const fileInput = document.getElementById("fileInput");
     document.getElementById("attachBtn").onclick = () => {
       if (!enforceActiveSessionAccess()) return;
-      u432Drop.classList.toggle("is-visible");
-      if (u432Drop.classList.contains("is-visible")) fileInput.click();
+      fileInput.click();
     };
-
-    function handleFile(file) {
-      if (!enforceActiveSessionAccess()) return;
+    fileInput.onchange = (e) => {
+      const file = e.target.files?.[0];
       if (!file || !file.type.startsWith("image/")) return;
       const reader = new FileReader();
       reader.onload = () => setAttachedImage(reader.result, file.name);
       reader.readAsDataURL(file);
-    }
-
-    fileInput.onchange = (e) => handleFile(e.target.files[0]);
-    document.getElementById("removeImgBtn").onclick = () => {
-      setAttachedImage("", "");
-      u432Drop.classList.remove("is-visible");
+      fileInput.value = "";
     };
-
-    const dropZone = document.getElementById("dropZone");
-    dropZone.addEventListener("dragover", (e) => e.preventDefault());
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      if (e.dataTransfer.files?.[0]) handleFile(e.dataTransfer.files[0]);
-    });
-
-    /* #432 File upload logic */
-    (function initFileUpload432() {
-      var root = document.getElementById("u432Drop");
-      if (!root) return;
-      var dz = root.querySelector(".u432-dz");
-      var br = root.querySelector(".u432-br");
-      var ring = root.querySelector(".u432-ring .pg");
-      var nm = root.querySelector(".u432-nm");
-      var tag = root.querySelector(".u432-doc .tg");
-      var tagT = root.querySelector(".u432-doc text");
-      var file = root.querySelector(".u432-file");
-      var live = root.querySelector(".u432-live");
-      var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var T = { ok: "Đã tải lên", big: "Vượt quá 10 MB" };
-      var COL = { pdf: "#E5484D", png: "#8E4EC6", jpg: "#0090FF", jpeg: "#0090FF", webp: "#0090FF", doc: "#2B63D9", docx: "#2B63D9", zip: "#C27A12" };
-      var busy = false, raf = 0, timers = [];
-
-      function later(fn, ms) { timers.push(setTimeout(function () { if (root.isConnected) fn(); }, ms)); }
-      function size(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + "KB" : (b / 1048576).toFixed(1) + "MB"; }
-      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-
-      function upload(f) {
-        if (!enforceActiveSessionAccess()) return;
-        if (busy || !f) return;
-        busy = true;
-        root.classList.add("is-visible");
-        var ext = (/\.([a-z0-9]+)$/i.exec(f.name) || [, "img"])[1].toLowerCase();
-        tag.style.setProperty("--c", COL[ext] || "#6B7280");
-        tagT.textContent = ext.slice(0, 4).toUpperCase();
-        root.classList.remove("is-done", "is-out", "is-err", "is-drag");
-        root.classList.add("is-up");
-        ring.style.strokeDashoffset = 289;
-        var tooBig = f.size > 10485760;
-        nm.innerHTML = esc(f.name) + " <small>· 0%</small>";
-        if (!tooBig && f.type && f.type.startsWith("image/")) handleFile(f);
-        var t0 = performance.now() + (rm ? 0 : 400), dur = rm ? 250 : 1200;
-        cancelAnimationFrame(raf);
-        (function step(now) {
-          if (!root.isConnected) return;
-          var k = Math.max(0, Math.min(1, (now - t0) / dur));
-          var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-          if (tooBig) e = Math.min(e, .18);
-          ring.style.strokeDashoffset = (289 * (1 - e)).toFixed(1);
-          nm.querySelector("small").textContent = "· " + Math.round(e * 100) + "%";
-          if (k < 1) { raf = requestAnimationFrame(step); return; }
-          if (tooBig) {
-            root.classList.add("is-err");
-            nm.querySelector("small").textContent = "· " + T.big;
-            live.textContent = T.big;
-          } else {
-            root.classList.add("is-done");
-            nm.querySelector("small").textContent = "· " + size(f.size);
-            live.textContent = f.name + " " + T.ok;
-          }
-          later(function () {
-            root.classList.add("is-out");
-            later(function () {
-              root.classList.remove("is-up", "is-done", "is-out", "is-err");
-              busy = false;
-            }, 300);
-          }, rm ? 700 : 1400);
-        })(performance.now());
-      }
-
-      dz.addEventListener("click", function (e) { if (!busy && e.target !== file) file.click(); });
-      if (br) br.addEventListener("click", function (e) { e.stopPropagation(); if (!busy) file.click(); });
-      dz.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !busy) { e.preventDefault(); file.click(); } });
-      file.addEventListener("change", function () { upload(file.files[0]); file.value = ""; });
-    })();
-
-    /* #429 Search autocomplete logic */
-    (function initSearchAutocomplete429() {
-      var root = document.querySelector(".u429");
-      if (!root) return;
-      var q = function (s) { return root.querySelector(s); };
-      var input = q(".u429-in"), lb = q(".u429-lb"), live = q(".u429-live");
-      var uid = "u429" + Math.random().toString(36).slice(2, 7);
-      lb.id = uid + "lb";
-      input.setAttribute("aria-controls", lb.id);
-      var T = { none: "Không có kết quả", count: "{n} gợi ý" };
-      var P = {
-        doc: '<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
-        project: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 8v8M12 8v5M15.5 8v3"/>',
-        job: '<rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/>'
-      };
-      var STATIC_ITEMS = [
-        ["project", "Thuật toán Sliding Window & Prefix Sum Python", "Algo"],
-        ["project", "Phân tích gói tin ARP / TCP & Socket", "Network"],
-        ["doc", "Cấu trúc HTTP Header & WAF / Auth Flow", "WebSec"],
-        ["doc", "Tối ưu mã nguồn Python & Async / Threading", "Code"],
-        ["job", "Phân tích log hệ thống & kiểm thử bảo mật", "Audit"]
-      ];
-      var list = [], act = -1;
-
-      function getData() {
-        var histItems = sessions.map(function (s) { return ["doc", s.title || "Cuộc trò chuyện", "Lịch sử"]; });
-        return histItems.concat(STATIC_ITEMS);
-      }
-      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-      function hl(s, t) {
-        var i = s.toLowerCase().indexOf(t);
-        return i < 0 ? esc(s) : esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + t.length)) + "</mark>" + esc(s.slice(i + t.length));
-      }
-      function setOpen(v) {
-        root.classList.toggle("is-open", v);
-        input.setAttribute("aria-expanded", v ? "true" : "false");
-      }
-      function render() {
-        if (!enforceActiveSessionAccess()) return;
-        var t = input.value.trim().toLowerCase();
-        if (!t) { list = []; setOpen(false); return; }
-        list = getData().filter(function (d) {
-          return d[1].toLowerCase().indexOf(t) >= 0 || d[2].toLowerCase().indexOf(t) >= 0;
-        }).slice(0, 4);
-
-        lb.innerHTML = list.length ? list.map(function (d, i) {
-          var ic = '<span class="u429-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + P[d[0]] + "</svg></span>";
-          return '<div class="u429-o" role="option" id="' + uid + i + '" aria-selected="false">' + ic + '<span class="u429-t">' + hl(d[1], t) + '</span><span class="u429-m">' + esc(d[2]) + '</span><span class="u429-en" aria-hidden="true">↵</span></div>';
-        }).join("") : '<div class="u429-no">' + T.none + "</div>";
-
-        setOpen(true);
-        act = list.length ? 0 : -1;
-        live.textContent = list.length ? T.count.replace("{n}", list.length) : T.none;
-      }
-      function choose(i) {
-        if (!enforceActiveSessionAccess()) return;
-        var d = list[i];
-        if (!d) return;
-        input.value = d[1];
-        setOpen(false);
-        var matchedSession = sessions.find(function (s) { return (s.title || "") === d[1]; });
-        if (matchedSession) {
-          activeSessionId = matchedSession.id;
-          saveState();
-          renderHistory();
-          renderMessages();
-        } else {
-          msgInput.value = d[1];
-          msgInput.focus();
-          updateSendState();
-        }
-      }
-
-      input.addEventListener("input", render);
-      input.addEventListener("click", function () { if (!root.classList.contains("is-open") && input.value.trim()) render(); });
-      input.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && root.classList.contains("is-open") && act >= 0) { e.preventDefault(); choose(act); }
-        else if (e.key === "Escape") setOpen(false);
-      });
-      q(".u429-dd").addEventListener("mousedown", function (e) { e.preventDefault(); });
-      lb.addEventListener("click", function (e) {
-        var o = e.target.closest(".u429-o");
-        if (o) choose(Array.prototype.indexOf.call(lb.children, o));
-      });
-      root.addEventListener("focusout", function (e) {
-        if (e.relatedTarget && !root.contains(e.relatedTarget)) setOpen(false);
-      });
-    })();
+    document.getElementById("removeImgBtn").onclick = () => setAttachedImage("", "");
 
     const searchBtn = document.getElementById("searchBtn");
     const searchLabel = document.getElementById("searchLabel");
@@ -2463,79 +1940,146 @@
       useSearch = !useSearch;
       searchLabel.textContent = useSearch ? "Agent: BẬT" : "Agent";
       searchBtn.classList.toggle("active", useSearch);
+      searchBtn.setAttribute("aria-pressed", useSearch ? "true" : "false");
     };
 
-    document.getElementById("paramsBtn").onclick = () => paramsPanel.classList.toggle("show");
+    const paramsBtn = document.getElementById("paramsBtn");
+    paramsBtn.onclick = () => {
+      const open = paramsPanel.classList.toggle("show");
+      paramsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
 
-    /* Login Only Gate Logic */
+    /* Login */
     const gateEmail = document.getElementById("gateEmail");
     const gatePass = document.getElementById("gatePass");
     const gateErr = document.getElementById("gateErr");
-    const syncGatePassEye = bindPasswordEyeToggle("gatePassEyeBtn", gatePass);
-
-    function applyLoggedInUser(email, adminFlag, tokenValue) {
-      const lower = normalizeAccountKey(email);
-      setAccountRevoked(lower, false);
-      currentUser = email;
-      isAdmin = Boolean(adminFlag);
-      authToken = tokenValue || ("local_tok_" + btoa(unescape(encodeURIComponent(email))));
+    document.getElementById("gateSubmitBtn").onclick = () => {
+      gateErr.textContent = "";
+      const rawEmail = gateEmail.value.trim();
+      const lowerEmail = normalizeAccountKey(rawEmail);
+      const pass = gatePass.value;
+      if (!rawEmail || !lowerEmail.includes("@") || !pass) { gateErr.textContent = "Nhập Gmail hợp lệ và mật khẩu."; return; }
+      if (getRevokedAccounts().includes(lowerEmail)) { gateErr.textContent = "Tài khoản này đã bị xóa."; return; }
+      const targetAcc = getAllAccountsMap()[lowerEmail];
+      if (!targetAcc) { gateErr.textContent = "Tài khoản chưa được Admin cấp."; return; }
+      if (targetAcc.password !== pass) { gateErr.textContent = "Sai mật khẩu."; return; }
+      currentUser = targetAcc.displayName || rawEmail;
+      isAdmin = Boolean(targetAcc.isAdmin);
+      authToken = "local_tok_" + btoa(unescape(encodeURIComponent(currentUser)));
       loadAccountData(currentUser);
       saveState();
       syncUserUI();
       renderHistory();
       renderMessages();
       gatePass.value = "";
-      gatePass.type = "password";
-      if (syncGatePassEye) syncGatePassEye();
-      gateErr.textContent = "";
-      gateSubtitle.textContent = "Dùng tài khoản do Admin cấp";
-    }
-
-    document.getElementById("gateSubmitBtn").onclick = () => {
-      gateErr.textContent = "";
-      const rawEmail = gateEmail.value.trim();
-      const lowerEmail = normalizeAccountKey(rawEmail);
-      const pass = gatePass.value;
-
-      if (!rawEmail || !lowerEmail.includes("@") || !pass) {
-        gateErr.textContent = "Nhập Gmail hợp lệ và mật khẩu.";
-        return;
-      }
-
-      if (getRevokedAccounts().includes(lowerEmail)) {
-        gateErr.textContent = "Tài khoản này đã bị xóa và chặn quyền sử dụng.";
-        return;
-      }
-
-      const accountsMap = getAllAccountsMap();
-      const targetAcc = accountsMap[lowerEmail];
-      if (!targetAcc) {
-        gateErr.textContent = "Tài khoản chưa được Admin cấp hoặc đã bị xóa.";
-        return;
-      }
-      if (targetAcc.password !== pass) {
-        gateErr.textContent = "Sai mật khẩu.";
-        return;
-      }
-      applyLoggedInUser(targetAcc.displayName || rawEmail, Boolean(targetAcc.isAdmin), "");
     };
-
     gatePass.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        document.getElementById("gateSubmitBtn").click();
-      }
+      if (e.key === "Enter") { e.preventDefault(); document.getElementById("gateSubmitBtn").click(); }
     });
 
-    async function runVersionUpdateCheck(badgeEl) {
-      const topBtn = document.getElementById("checkUpdateBtn");
-      const oldTopText = topBtn ? topBtn.textContent : "Cập nhật";
-      const oldBadgeText = badgeEl ? badgeEl.textContent : ("v" + selectedVersion);
-      if (topBtn) topBtn.textContent = "...";
-      if (badgeEl) {
-        badgeEl.dataset.busy = "1";
-        badgeEl.textContent = "...";
-      }
+    /* #408 Account menu */
+    (function initAccountMenu408() {
+      const root = document.getElementById("accountMenu408");
+      const av = root.querySelector(".u408-av");
+      const w = root.querySelector(".u408-w");
+      av.addEventListener("click", () => {
+        const open = !root.classList.contains("is-open");
+        root.classList.toggle("is-open", open);
+        av.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.getElementById("u408AccountBtn").addEventListener("click", () => {
+        root.classList.remove("is-open");
+        av.setAttribute("aria-expanded", "false");
+        closeMobileDrawer();
+        if (isAdmin) document.getElementById("openAdminPanelBtn").click();
+        else paramsPanel.classList.add("show");
+      });
+      document.getElementById("u408ParamsBtn").addEventListener("click", () => {
+        root.classList.remove("is-open");
+        av.setAttribute("aria-expanded", "false");
+        closeMobileDrawer();
+        paramsPanel.classList.add("show");
+        msgInput.focus();
+      });
+      document.getElementById("u408LogoutBtn").addEventListener("click", () => {
+        root.classList.remove("is-open");
+        av.setAttribute("aria-expanded", "false");
+        forceBlockCurrentUser("Dùng tài khoản do Admin cấp");
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (root.classList.contains("is-open") && !w.contains(e.target)) {
+          root.classList.remove("is-open");
+          av.setAttribute("aria-expanded", "false");
+        }
+      }, true);
+    })();
+
+    /* Admin modal */
+    const adminModal = document.getElementById("adminModal");
+    const adminAccountList = document.getElementById("adminAccountList");
+    const adminStatusMsg = document.getElementById("adminStatusMsg");
+    const createAccErr = document.getElementById("createAccErr");
+
+    function renderAdminAccounts() {
+      if (!isAdmin) return;
+      adminAccountList.innerHTML = "";
+      const map = getAllAccountsMap();
+      Object.keys(map).forEach((key) => {
+        const acc = map[key];
+        const isSelf = normalizeAccountKey(currentUser) === key;
+        const row = document.createElement("div");
+        row.className = "admin-row";
+        row.innerHTML = `
+          <div>
+            <div class="admin-email">${escapeHtml(acc.name || key.split("@")[0])} · ${escapeHtml(acc.displayName || key)}</div>
+            <div class="admin-sub">${acc.isAdmin ? "ADMIN" : "USER"}</div>
+          </div>
+        `;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger-sm";
+        delBtn.textContent = "Xóa";
+        delBtn.disabled = Boolean(acc.protectedRoot || isSelf);
+        delBtn.onclick = () => {
+          deleteAccountRecord(key);
+          adminStatusMsg.textContent = `Đã xóa ${acc.displayName || key}.`;
+          renderAdminAccounts();
+        };
+        row.appendChild(delBtn);
+        adminAccountList.appendChild(row);
+      });
+    }
+
+    document.getElementById("createAccBtn").onclick = () => {
+      if (!isAdmin) return;
+      createAccErr.textContent = "";
+      const emailRaw = document.getElementById("newAccEmailInput").value.trim();
+      const emailLower = normalizeAccountKey(emailRaw);
+      const nameRaw = document.getElementById("newAccNameInput").value.trim() || emailRaw.split("@")[0];
+      const passRaw = document.getElementById("newAccPassInput").value;
+      if (!emailRaw || !emailLower.includes("@")) { createAccErr.textContent = "Nhập Gmail hợp lệ."; return; }
+      if (!passRaw || passRaw.length < 4) { createAccErr.textContent = "Mật khẩu tối thiểu 4 ký tự."; return; }
+      if (getAllAccountsMap()[emailLower]) { createAccErr.textContent = "Gmail đã tồn tại."; return; }
+      upsertAccountRecord(emailLower, { displayName: emailRaw, name: nameRaw, password: passRaw, isAdmin: false });
+      document.getElementById("newAccEmailInput").value = "";
+      document.getElementById("newAccNameInput").value = "";
+      document.getElementById("newAccPassInput").value = "";
+      adminStatusMsg.textContent = `Đã tạo tài khoản ${emailRaw}.`;
+      renderAdminAccounts();
+    };
+
+    document.getElementById("openAdminPanelBtn").onclick = () => {
+      if (!isAdmin) return;
+      createAccErr.textContent = "";
+      adminStatusMsg.textContent = "";
+      renderAdminAccounts();
+      adminModal.classList.add("show");
+    };
+    document.getElementById("adminCloseBtn").onclick = () => adminModal.classList.remove("show");
+
+    document.getElementById("checkUpdateBtn").onclick = async () => {
+      const btn = document.getElementById("checkUpdateBtn");
+      btn.textContent = "...";
       try {
         const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
@@ -2544,411 +2088,14 @@
           location.reload();
           return;
         }
-        if (topBtn) topBtn.textContent = "Mới nhất";
-        if (badgeEl) badgeEl.textContent = "Mới nhất";
-        setTimeout(() => {
-          if (topBtn) topBtn.textContent = oldTopText;
-          if (badgeEl) {
-            delete badgeEl.dataset.busy;
-            badgeEl.textContent = "v" + selectedVersion;
-          }
-        }, 1400);
-      } catch {
-        if (topBtn) topBtn.textContent = "v" + selectedVersion;
-        if (badgeEl) badgeEl.textContent = "v" + selectedVersion;
-        setTimeout(() => {
-          if (topBtn) topBtn.textContent = oldTopText;
-          if (badgeEl) {
-            delete badgeEl.dataset.busy;
-            badgeEl.textContent = oldBadgeText || ("v" + selectedVersion);
-          }
-        }, 1400);
+        btn.textContent = "Mới nhất";
+      } catch (_) {
+        btn.textContent = "v" + selectedVersion;
       }
-    }
-
-    document.getElementById("checkUpdateBtn").onclick = () => {
-      runVersionUpdateCheck(document.getElementById("u408UpdateStatus"));
+      setTimeout(() => { btn.textContent = "Cập nhật"; }, 1200);
     };
 
-    /* Lucian UX/UI Prompt #408 Account menu logic */
-    (function initAccountMenu408() {
-      var root = document.getElementById("accountMenu408");
-      if (!root) return;
-      var av = root.querySelector(".u408-av");
-      var m = root.querySelector(".u408-m");
-      var w = root.querySelector(".u408-w");
-      var its = [].slice.call(root.querySelectorAll(".u408-it"));
-      var uid = "u408" + Math.random().toString(36).slice(2, 7);
-      m.id = uid;
-      av.setAttribute("aria-controls", uid);
-
-      function isOpen() { return root.classList.contains("is-open"); }
-      function open(focusAt) {
-        root.classList.add("is-open");
-        av.setAttribute("aria-expanded", "true");
-        if (focusAt != null) its[(focusAt + its.length) % its.length].focus({ preventScroll: true });
-      }
-      function close(back) {
-        if (!isOpen()) return;
-        root.classList.remove("is-open");
-        av.setAttribute("aria-expanded", "false");
-        if (back) av.focus({ preventScroll: true });
-      }
-
-      av.addEventListener("click", function () { if (isOpen()) close(); else open(); });
-      av.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(e.key === "ArrowDown" ? 0 : -1); }
-        else if (e.key === "Escape" && isOpen()) { e.stopPropagation(); close(); }
-      });
-      m.addEventListener("keydown", function (e) {
-        var i = its.indexOf(document.activeElement);
-        if (e.key === "ArrowDown") { e.preventDefault(); its[(i + 1) % its.length].focus(); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
-        else if (e.key === "Home") { e.preventDefault(); its[0].focus(); }
-        else if (e.key === "End") { e.preventDefault(); its[its.length - 1].focus(); }
-        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); }
-        else if (e.key === "Tab") close();
-      });
-
-      document.getElementById("u408AccountBtn").addEventListener("click", function () {
-        close();
-        closeMobileDrawer();
-        if (isAdmin) {
-          document.getElementById("openAdminPanelBtn").click();
-        } else {
-          paramsPanel.classList.add("show");
-        }
-      });
-
-      document.getElementById("u408UpdateBtn").addEventListener("click", function () {
-        var updBadge = document.getElementById("u408UpdateStatus");
-        close();
-        runVersionUpdateCheck(updBadge);
-      });
-
-      document.getElementById("u408ParamsBtn").addEventListener("click", function () {
-        close();
-        closeMobileDrawer();
-        paramsPanel.classList.add("show");
-        msgInput.focus();
-      });
-
-      document.getElementById("u408LogoutBtn").addEventListener("click", function () {
-        close();
-        forceBlockCurrentUser("Dùng tài khoản do Admin cấp");
-        setTimeout(function () { gateEmail.focus(); }, 50);
-      });
-
-      function outside(e) {
-        if (!root.isConnected) { document.removeEventListener("pointerdown", outside, true); return; }
-        if (isOpen() && !w.contains(e.target)) close();
-      }
-      document.addEventListener("pointerdown", outside, true);
-    })();
-
-    /* Admin Account Creation & Management Logic */
-    const adminModal = document.getElementById("adminModal");
-    const adminAccountList = document.getElementById("adminAccountList");
-    const adminStatusMsg = document.getElementById("adminStatusMsg");
-    const newAccEmailInput = document.getElementById("newAccEmailInput");
-    const newAccNameInput = document.getElementById("newAccNameInput");
-    const newAccPassInput = document.getElementById("newAccPassInput");
-    const createAccErr = document.getElementById("createAccErr");
-    const changePassModal = document.getElementById("changePassModal");
-    const changePassTargetLabel = document.getElementById("changePassTargetLabel");
-    const editAccNameInput = document.getElementById("editAccNameInput");
-    const newPassInput = document.getElementById("newPassInput");
-    const confirmNewPassInput = document.getElementById("confirmNewPassInput");
-    const changePassErr = document.getElementById("changePassErr");
-
-    const syncCreatePassEye = bindPasswordEyeToggle("newAccPassEyeBtn", newAccPassInput);
-    const syncEditPassEye1 = bindPasswordEyeToggle("newPassEyeBtn", newPassInput);
-    const syncEditPassEye2 = bindPasswordEyeToggle("confirmNewPassEyeBtn", confirmNewPassInput);
-
-    function openChangePasswordModal(accKey, accObj) {
-      changePassTargetKey = accKey;
-      changePassTargetLabel.textContent = "Gmail: " + (accObj.displayName || accKey);
-      editAccNameInput.value = accObj.name || "";
-      newPassInput.value = "";
-      confirmNewPassInput.value = "";
-      newPassInput.type = "password";
-      confirmNewPassInput.type = "password";
-      if (syncEditPassEye1) syncEditPassEye1();
-      if (syncEditPassEye2) syncEditPassEye2();
-      changePassErr.textContent = "";
-      changePassModal.classList.add("show");
-      editAccNameInput.focus();
-    }
-
-    document.getElementById("createAccBtn").onclick = () => {
-      if (!isAdmin) return;
-      createAccErr.textContent = "";
-      adminStatusMsg.textContent = "";
-      const emailRaw = newAccEmailInput.value.trim();
-      const emailLower = normalizeAccountKey(emailRaw);
-      const nameRaw = newAccNameInput.value.trim() || emailRaw.split("@")[0];
-      const passRaw = newAccPassInput.value;
-
-      if (!emailRaw || !emailLower.includes("@")) {
-        createAccErr.textContent = "Nhập Gmail hợp lệ.";
-        return;
-      }
-      if (!passRaw || passRaw.length < 4) {
-        createAccErr.textContent = "Mật khẩu tối thiểu 4 ký tự.";
-        return;
-      }
-
-      const map = getAllAccountsMap();
-      if (map[emailLower]) {
-        createAccErr.textContent = "Gmail này đã tồn tại.";
-        return;
-      }
-
-      const deleted = new Set(getDeletedBuiltins());
-      if (deleted.has(emailLower)) {
-        deleted.delete(emailLower);
-        saveDeletedBuiltins(Array.from(deleted));
-      }
-
-      upsertAccountRecord(emailLower, {
-        displayName: emailRaw,
-        name: nameRaw,
-        password: passRaw,
-        isAdmin: false,
-        roleLabel: "Thành viên",
-        protectedRoot: false
-      });
-
-      newAccEmailInput.value = "";
-      newAccNameInput.value = "";
-      newAccPassInput.value = "";
-      newAccPassInput.type = "password";
-      if (syncCreatePassEye) syncCreatePassEye();
-      adminStatusMsg.textContent = `Đã tạo & cấp quyền đăng nhập cho ${emailRaw}.`;
-      renderAdminAccounts();
-    };
-
-    function renderAdminAccounts() {
-      if (!isAdmin) return;
-      adminAccountList.innerHTML = "";
-      const map = getAllAccountsMap();
-      const keys = Object.keys(map);
-      if (!keys.length) {
-        adminAccountList.innerHTML = '<div class="empty-hist">Không có tài khoản nào.</div>';
-        return;
-      }
-
-      keys.forEach((key) => {
-        const acc = map[key];
-        const isSelf = normalizeAccountKey(currentUser) === key;
-        const isShown = revealedAccounts.has(key);
-
-        const row = document.createElement("div");
-        row.className = "admin-row";
-
-        const info = document.createElement("div");
-        info.className = "admin-info";
-
-        const emailEl = document.createElement("div");
-        emailEl.className = "admin-email";
-        const shownName = acc.name || key.split("@")[0];
-        emailEl.textContent = isShown
-          ? `${shownName} · ${acc.displayName || key}`
-          : `${shownName} · ${"•".repeat(Math.max(6, (acc.displayName || key).length))}`;
-
-        const subEl = document.createElement("div");
-        subEl.className = "admin-sub";
-        const shownPass = isShown ? (acc.password || "") : "•".repeat(Math.max(4, (acc.password || "").length));
-        subEl.textContent = `${acc.isAdmin ? "ADMIN" : "USER"} · MK: ${shownPass}`;
-
-        info.appendChild(emailEl);
-        info.appendChild(subEl);
-
-        const btns = document.createElement("div");
-        btns.className = "admin-row-btns";
-
-        const eyeBtn = document.createElement("button");
-        eyeBtn.type = "button";
-        eyeBtn.className = "eye-btn";
-        eyeBtn.title = isShown ? "Ẩn" : "Xem tên & MK";
-        eyeBtn.innerHTML = isShown ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
-        eyeBtn.onclick = () => {
-          if (revealedAccounts.has(key)) revealedAccounts.delete(key);
-          else revealedAccounts.add(key);
-          renderAdminAccounts();
-        };
-
-        const changeBtn = document.createElement("button");
-        changeBtn.type = "button";
-        changeBtn.className = "btn-sm";
-        changeBtn.textContent = "Sửa";
-        changeBtn.onclick = () => openChangePasswordModal(key, acc);
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn-danger-sm";
-        delBtn.textContent = "Xóa";
-        delBtn.disabled = Boolean(acc.protectedRoot || isSelf);
-        delBtn.onclick = () => {
-          openDeleteConfirm({
-            title: "Xóa & chặn tài khoản",
-            desc: `Xóa "${acc.displayName || key}" và chặn ngay lập tức?`,
-            onConfirm: () => {
-              deleteAccountRecord(key);
-              adminStatusMsg.textContent = `Đã xóa và chặn ${acc.displayName || key}.`;
-              renderAdminAccounts();
-            }
-          });
-        };
-
-        btns.appendChild(eyeBtn);
-        btns.appendChild(changeBtn);
-        btns.appendChild(delBtn);
-
-        row.appendChild(info);
-        row.appendChild(btns);
-        adminAccountList.appendChild(row);
-      });
-    }
-
-    document.getElementById("openAdminPanelBtn").onclick = () => {
-      if (!isAdmin) return;
-      createAccErr.textContent = "";
-      adminStatusMsg.textContent = "";
-      newAccPassInput.type = "password";
-      if (syncCreatePassEye) syncCreatePassEye();
-      renderAdminAccounts();
-      adminModal.classList.add("show");
-    };
-
-    document.getElementById("adminCloseBtn").onclick = () => adminModal.classList.remove("show");
-    adminModal.addEventListener("click", (e) => { if (e.target === adminModal) adminModal.classList.remove("show"); });
-
-    document.getElementById("changePassCancelBtn").onclick = () => changePassModal.classList.remove("show");
-    document.getElementById("changePassSaveBtn").onclick = () => {
-      changePassErr.textContent = "";
-      const currentAcc = getAllAccountsMap()[changePassTargetKey] || {};
-      const updatedName = editAccNameInput.value.trim() || currentAcc.name || changePassTargetKey.split("@")[0];
-      const p1 = newPassInput.value;
-      const p2 = confirmNewPassInput.value;
-
-      const patch = { name: updatedName };
-      if (p1 || p2) {
-        if (p1.length < 4) { changePassErr.textContent = "Mật khẩu tối thiểu 4 ký tự."; return; }
-        if (p1 !== p2) { changePassErr.textContent = "Mật khẩu không khớp."; return; }
-        patch.password = p1;
-      }
-
-      upsertAccountRecord(changePassTargetKey, patch);
-      if (normalizeAccountKey(currentUser) === changePassTargetKey) syncUserUI();
-      changePassModal.classList.remove("show");
-      adminStatusMsg.textContent = `Đã lưu ${changePassTargetKey}.`;
-      renderAdminAccounts();
-    };
-
-    (function initVoiceDotLoader() {
-      var root = document.querySelector(".u084");
-      if (!root) return;
-      var dots = root.querySelectorAll(".u084-dots i");
-      var mic = root.querySelector(".u084-mic");
-      var say = root.querySelector(".u084-say");
-      var lab = root.querySelector(".u084-lab");
-      var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var fallbackPhrases = [
-        "Viết thuật toán Sliding Window tối ưu bằng Python",
-        "Phân tích cơ chế giao thức TCP và bắt tay 3 bước",
-        "Tối ưu hàm xử lý dữ liệu lớn bằng Python"
-      ];
-      var raf = 0, t0 = 0, ts = [], n = 0, held = false;
-      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-      var rec = null, liveTranscript = "";
-
-      function setState(s, label) {
-        root.setAttribute("data-s", s);
-        if (lab) lab.textContent = label;
-      }
-
-      function listen(now) {
-        if (!root.isConnected || root.getAttribute("data-s") !== "listen") return;
-        var t = (now - t0) / 1000, lv = 0;
-        dots.forEach(function (d, i) {
-          var v = Math.abs(Math.sin(t * 7 + i * 1.3) * 0.6 + Math.sin(t * 13 + i * 2.1) * 0.3 + Math.sin(t * 3.1) * 0.2);
-          v = rm ? 0.4 : Math.min(1, v * (0.7 + 0.3 * Math.sin(t * 2 + i)));
-          d.style.setProperty("--h", v.toFixed(3));
-          lv += v;
-        });
-        mic.style.setProperty("--lv", (lv / 5).toFixed(3));
-        raf = requestAnimationFrame(listen);
-      }
-
-      function down() {
-        if (!enforceActiveSessionAccess()) return;
-        if (held) return;
-        held = true;
-        liveTranscript = "";
-        ts.forEach(clearTimeout);
-        ts = [];
-        setState("listen", "Listening");
-        say.className = "u084-say";
-        say.textContent = "Đang nghe...";
-        t0 = performance.now();
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(listen);
-
-        if (SpeechRec) {
-          try {
-            rec = new SpeechRec();
-            rec.lang = "vi-VN";
-            rec.interimResults = true;
-            rec.continuous = true;
-            rec.onresult = function (ev) {
-              var out = "";
-              for (var i = 0; i < ev.results.length; i++) out += ev.results[i][0].transcript;
-              liveTranscript = out.trim();
-            };
-            rec.onerror = function () {};
-            rec.start();
-          } catch (_) { rec = null; }
-        }
-      }
-
-      function up() {
-        if (!held) return;
-        held = false;
-        cancelAnimationFrame(raf);
-        dots.forEach(function (d) { d.style.setProperty("--h", 0); });
-        setState("think", "Thinking");
-        say.textContent = "...";
-        if (rec) { try { rec.stop(); } catch (_) {} rec = null; }
-
-        var txt = liveTranscript || fallbackPhrases[n++ % fallbackPhrases.length];
-        ts.push(setTimeout(function () {
-          if (!root.isConnected || !enforceActiveSessionAccess()) return;
-          setState("idle", "Idle");
-          say.className = "u084-say dim";
-          say.textContent = "";
-          msgInput.value = txt;
-          msgInput.focus();
-          updateSendState();
-        }, rm ? 200 : 700));
-      }
-
-      mic.addEventListener("pointerdown", function (e) { if (e.button === 0) { mic.setPointerCapture(e.pointerId); down(); } });
-      mic.addEventListener("pointerup", up);
-      mic.addEventListener("pointercancel", up);
-      mic.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-    })();
-
-    window.addEventListener("storage", (e) => {
-      if (e.key === REVOKED_ACCOUNTS_KEY || e.key === DELETED_BUILTIN_KEY || e.key === USERS_STORAGE_KEY) {
-        enforceActiveSessionAccess();
-        if (isAdmin && adminModal.classList.contains("show")) renderAdminAccounts();
-      }
-    });
-
-    setInterval(() => {
-      if (currentUser) enforceActiveSessionAccess();
-    }, 1000);
+    setInterval(() => { if (currentUser) enforceActiveSessionAccess(); }, 1000);
 
     verifySavedSession();
     loadAccountData(currentUser);
@@ -2957,6 +2104,7 @@
     syncUserUI();
     renderHistory();
     renderMessages();
+    growInput();
   </script>
 </body>
 </html>
